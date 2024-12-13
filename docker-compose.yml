@@ -1,0 +1,21 @@
+# MFPI/docker-compose.yml
+services:
+  backend:
+    build:
+      context: ./backend  # Ścieżka do folderu backendu
+    ports:
+      - "5000:5000"  # Mapowanie portów
+    networks:
+      - app-network
+
+  frontend:
+    build:
+      context: ./frontend  # Ścieżka do folderu frontendowego
+    ports:
+      - "3000:3000"  # Mapowanie portów
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
