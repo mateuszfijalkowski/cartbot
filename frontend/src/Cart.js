@@ -1,57 +1,52 @@
-// frontend/src/Cart.js
 import React from 'react';
 import { Link } from 'react-router-dom';
 
 const Cart = ({ cart, removeFromCart }) => {
-    return (
-        <div className="p-4">
-            <h2 className="text-2xl font-bold mb-4">Koszyk</h2>
-            {cart.length === 0 ? (
-                <p>Twój koszyk jest pusty.</p>
-            ) : (
-                <div>
-                    {cart.map((product, index) => (
-                        <div key={index} className="flex items-center justify-between border p-4 mb-4 rounded-lg shadow-md">
-                            <div className="flex-1">
-                                <h3 className="font-semibold">{product.name}</h3>
-                                <p>{product.description}</p>
-                                <p className="font-bold">{product.price} zł</p>
-                            </div>
-                            <button
-                                className="bg-red-500 text-white px-4 py-2 rounded-md hover:bg-red-600 transition duration-300"
-                                onClick={() => removeFromCart(product)}
-                            >
-                                Usuń
-                            </button>
-                        </div>
-                    ))}
-                    <hr />
-                    <div className="mt-4">
-                        <p className="text-xl font-semibold">
-                            Razem: {cart.reduce((total, product) => total + product.price, 0)} zł
-                        </p>
-                    </div>
-                    <Link to="/checkout" className="mt-4 block w-full bg-yellow-500 text-white py-2 rounded-md text-center hover:bg-yellow-600 transition duration-300">
-                        Przejdź do kasy
-                    </Link>
-                </div>
-            )}
-            <div className="cart">
-                {cart.length === 0 ? (
-                    <p>Twój koszyk jest pusty</p>
-                ) : (
-                    <ul>
-                        {cart.map((item, index) => (
-                            <li key={index}>
-                                {item.name} - {item.price} zł
-                            </li>
-                        ))}
-                    </ul>
-                )}
-            </div>
-        </div>
+  if (cart.length === 0) {
+    return <p className="text-white">Twój koszyk jest pusty.</p>;
+  }
 
-    );
+  return (
+    <div className="p-4">
+      <h1 className="text-white text-3xl font-bold mb-6 text-center">
+      <i className="fas fa-shopping-cart mr-2"></i>Twój Koszyk</h1>
+      <div className="space-y-4">
+        {cart.map(item => (
+          <div key={item.id} className="flex items-center justify-between p-4 bg-white rounded-lg shadow-md">
+            <div className="flex items-center">
+              <img
+                src={`http://localhost:5000/images/${item.image}`} // Zmiana ścieżki do obrazu
+                alt={item.name}
+                className="w-16 h-16 object-cover rounded-md"
+              />
+              <div className="ml-4">
+                <h3 className="text-lg font-semibold">{item.name}</h3>
+                <p>{item.price} zł</p>
+                {/* Wyświetlanie ilości produktów */}
+                <p>Ilość: {item.quantity}</p>
+              </div>
+            </div>
+            <div className="flex items-center space-x-2">
+              <button
+                className="bg-red-500 text-white py-2 px-4 rounded-md hover:bg-red-600"
+                onClick={() => removeFromCart(item)}
+              >
+                Usuń
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+      {/* Dodajemy przycisk "Przejdź do kasy" */}
+      <div className="mt-6 text-center space-x-2">
+        <Link to="/checkout">
+          <button className="mt-4 w-40 bg-lime-600 text-white py-2 rounded-md hover:bg-lime-500 transition duration-300">
+            Przejdź do kasy
+          </button>
+        </Link>
+      </div>
+    </div>
+  );
 };
 
 export default Cart;

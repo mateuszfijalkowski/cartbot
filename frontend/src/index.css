@@ -2,12 +2,23 @@ body {
     font-family: Arial, sans-serif;
     margin: 0;
     padding: 0;
-    background-color: #f4f4f4;
+    background-color: #333131;
 }
 
 h1 {
     color: #333;
 }
+
+.header {
+    background-color: #4caf50; /* kolor zielony */
+    position: fixed;
+    width: 100%;
+    top: 0;
+    left: 0;
+    padding: 10px;
+    z-index: 10; /* upewnij się, że jest nad innymi elementami */
+  }
+  
 
 @tailwind base;
 @tailwind components;

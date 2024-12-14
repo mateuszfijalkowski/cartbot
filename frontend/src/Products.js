@@ -1,4 +1,3 @@
-// frontend/src/Products.js
 import React, { useState, useEffect } from 'react';
 
 const Products = ({ handleAddToCart }) => {
@@ -7,18 +6,22 @@ const Products = ({ handleAddToCart }) => {
     useEffect(() => {
         fetch('http://localhost:5000/products')
             .then(response => response.json())
-            .then(data => setProducts(data))
+            .then(data => {
+                console.log(data);  // Sprawdzamy, co otrzymujemy z backendu
+                setProducts(data);
+            })
             .catch(error => console.error('Błąd pobierania produktów:', error));
     }, []);
 
     return (
         <div className="p-4">
-            <h1 className="text-3xl font-bold mb-6 text-center">Nasze Produkty</h1>
+            <h1 className="text-white text-3xl font-bold mb-6 text-center">Nasze Produkty</h1>
             <div className="flex flex-wrap justify-center gap-8">
                 {products.map(product => (
                     <div key={product.id} className="w-64 bg-white p-4 border rounded-lg shadow-md transform transition-transform hover:scale-105 duration-300">
                         <img
-                            src="https://via.placeholder.com/300x200"
+                            // Używamy dynamicznej ścieżki z backendu
+                            src={product.image ? `http://localhost:5000/images/${product.image}` : 'https://via.placeholder.com/300x200'}  // Domyślny obraz w razie problemu
                             alt={product.name}
                             className="w-full h-40 object-cover rounded-t-lg"
                         />
@@ -27,7 +30,7 @@ const Products = ({ handleAddToCart }) => {
                             <p className="text-gray-600 mb-2">{product.description}</p>
                             <p className="font-bold text-lg">{product.price} zł</p>
                             <button
-                                className="mt-4 w-full bg-blue-500 text-white py-2 rounded-md hover:bg-blue-600 transition duration-300"
+                                className="mt-4 w-full bg-lime-600 text-black py-2 rounded-md hover:bg-lime-500 transition duration-300"
                                 onClick={() => handleAddToCart(product)}
                             >
                                 Dodaj do koszyka
