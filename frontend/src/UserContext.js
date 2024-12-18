@@ -1,26 +1,35 @@
-import React, { createContext, useState, useContext } from 'react';
+import React, { createContext, useContext, useState, useEffect } from 'react';
 
-// Tworzymy kontekst dla użytkownika
 const UserContext = createContext();
 
 export const useUser = () => {
-    return useContext(UserContext);
+  return useContext(UserContext); // Hook do używania użytkownika w komponentach
 };
 
 export const UserProvider = ({ children }) => {
-    const [user, setUser] = useState(null);
+  const [user, setUser] = useState(null);
 
-    const login = (userData) => {
-        setUser(userData); // Zapisujemy dane użytkownika w stanie
-    };
+  // Sprawdzamy, czy użytkownik jest zapisany w localStorage
+  useEffect(() => {
+    const savedUser = JSON.parse(localStorage.getItem('user'));
+    if (savedUser) {
+      setUser(savedUser); // Załadowanie użytkownika z localStorage
+    }
+  }, []);
 
-    const logout = () => {
-        setUser(null); // Usuwamy dane użytkownika po wylogowaniu
-    };
+  const login = (user) => {
+    setUser(user);
+    localStorage.setItem('user', JSON.stringify(user)); // Zapisujemy użytkownika w localStorage
+  };
 
-    return (
-        <UserContext.Provider value={{ user, login, logout }}>
-            {children}
-        </UserContext.Provider>
-    );
+  const logout = () => {
+    setUser(null);
+    localStorage.removeItem('user'); // Usuwamy użytkownika z localStorage
+  };
+
+  return (
+    <UserContext.Provider value={{ user, login, logout }}>
+      {children}
+    </UserContext.Provider>
+  );
 };

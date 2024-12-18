@@ -8,6 +8,7 @@ const Register = () => {
     email: '',
     password: '',
   });
+  const [errorMessage, setErrorMessage] = useState(''); // Stan do przechowywania komunikatu o błędzie
   const { login } = useUser();  // Funkcja logowania z kontekstu
   const navigate = useNavigate();
 
@@ -28,24 +29,30 @@ const Register = () => {
         },
         body: JSON.stringify(formData),
       });
+  
       const data = await response.json();
+      
+      // Sprawdzamy, co zwraca backend
+      console.log('Response:', data);
+  
       if (response.ok) {
-        // Logowanie użytkownika po rejestracji
-        login(data.user);  // Zapisujemy dane użytkownika w kontekście
+        login(data.user);  // Logowanie użytkownika po rejestracji
         alert('Zarejestrowano pomyślnie!');
         navigate('/');  // Po rejestracji przenosimy użytkownika na stronę główną
       } else {
         alert(`Błąd rejestracji: ${data.message}`);
       }
     } catch (error) {
+      console.error('Błąd rejestracji:', error);
       alert('Wystąpił błąd podczas rejestracji');
     }
   };
-
+  
   return (
     <div className="flex items-center justify-center min-h-screen bg-black-100">
       <div className="bg-white p-8 rounded-lg shadow-lg h-full w-full max-w-screen-xl">
         <h2 className="text-3xl font-bold mb-6 text-center text-lime-600">Rejestracja</h2>
+        {errorMessage && <div className="text-red-500 mb-4">{errorMessage}</div>}
         <form onSubmit={handleSubmit}>
           <div className="mb-4">
             <label htmlFor="name" className="block text-lime-600">Imię</label>

@@ -1,14 +1,44 @@
-// frontend/src/Checkout.js
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 const Checkout = ({ cart }) => {
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [address, setAddress] = useState('');
+    const navigate = useNavigate();  // Hook do nawigacji
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
-        alert('Zamówienie zostało złożone!');
+
+        // Przygotowujemy dane zamówienia
+        const orderData = {
+            userId: 1, // Zakładając, że użytkownik ma ID 1 (możesz to pobrać z kontekstu użytkownika)
+            cart: cart,
+            name: name,
+            email: email,
+            address: address
+        };
+
+        try {
+            const response = await fetch('http://localhost:5000/checkout', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(orderData),
+            });
+
+            const data = await response.json();
+            if (response.ok) {
+                alert(data.message); // Powiadomienie o pomyślnym złożeniu zamówienia
+                // Po złożeniu zamówienia przekierowujemy użytkownika na stronę z potwierdzeniem
+                navigate('/order-confirmation');
+            } else {
+                alert(`Błąd: ${data.message}`);
+            }
+        } catch (error) {
+            alert('Wystąpił błąd podczas składania zamówienia');
+        }
     };
 
     return (
@@ -19,7 +49,7 @@ const Checkout = ({ cart }) => {
                 <i className="fas fa-shopping-cart mr-2"></i>Produkty w koszyku:</h3>
                 {cart.map((product) => (
                     <div key={product.id} className="text-white mb-2">
-                        <p>{product.name} - {product.price} zł</p>
+                        <p>&#8594; {product.name} - {product.price} zł (Ilość: {product.quantity})</p>
                     </div>
                 ))}
             </div>

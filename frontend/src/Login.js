@@ -1,13 +1,11 @@
 import React, { useState } from 'react';
-import { useUser } from './UserContext';  // Importujemy kontekst użytkownika
 import { useNavigate } from 'react-router-dom';
 
-const Login = () => {
+const Login = ({ login }) => {
   const [formData, setFormData] = useState({
     email: '',
     password: '',
   });
-  const { login } = useUser(); // Funkcja logowania z kontekstu
   const navigate = useNavigate();
 
   const handleChange = (e) => {
@@ -19,7 +17,7 @@ const Login = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-
+  
     // Wysyłamy dane logowania do backendu
     fetch('http://localhost:5000/login', {
       method: 'POST',
@@ -30,6 +28,7 @@ const Login = () => {
       .then(data => {
         if (data.message === 'Zalogowano pomyślnie!') {
           login(data.user);  // Zapisujemy użytkownika w kontekście
+          localStorage.setItem('user', JSON.stringify(data.user)); // Zapisujemy dane użytkownika w localStorage
           alert('Zalogowano pomyślnie!');
           navigate('/'); // Przekierowanie na stronę główną po zalogowaniu
         } else {
@@ -40,6 +39,8 @@ const Login = () => {
         alert('Błąd logowania: ' + error.message);
       });
   };
+  
+  
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-black-100">
