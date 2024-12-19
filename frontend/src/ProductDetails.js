@@ -31,7 +31,7 @@ const ProductDetails = ({ handleAddToCart }) => {
   const description = JSON.parse(product.detailed_description) // Parsowanie szczegółowego opisu (jeśli jest w formacie JSON)
 
   return (
-    <div className="p-4 max-w-4xl mx-auto text-white">
+    <div className="p-4 max-w-4xl mx-auto text-white mt-20">
       <h2 className="text-3xl font-bold mb-6">{product.name}</h2>
 
       <div className="flex justify-center mb-6">

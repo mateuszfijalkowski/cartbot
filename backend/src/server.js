@@ -14,70 +14,196 @@ app.use('/images', express.static(path.join(__dirname, 'public/images')));
 
 // Endpoint do składania zamówienia
 app.post('/order', (req, res) => {
-    const { email, cart } = req.body;
+  const { email, cart } = req.body;
 
-    if (!email || !cart || cart.length === 0) {
-        return res.status(400).json({ message: 'Brak produktów w koszyku lub brak emaila.' });
+  if (!email || !cart || cart.length === 0) {
+    return res
+      .status(400)
+      .json({ message: 'Brak produktów w koszyku lub brak emaila.' });
+  }
+
+  // Obliczamy całkowitą cenę zamówienia
+  const totalPrice = cart.reduce(
+    (total, item) => total + item.price * item.quantity,
+    0
+  );
+
+  // Tworzymy zamówienie w tabeli 'orders', używając user_email zamiast user_id
+  db.run(
+    'INSERT INTO orders (user_email, total_price) VALUES (?, ?)',
+    [email, totalPrice],
+    function (err) {
+      if (err) {
+        return res.status(500).json({ message: err.message });
+      }
+
+      const orderId = this.lastID; // ID ostatnio dodanego zamówienia
+
+      // Dodajemy produkty do tabeli 'order_items'
+      const stmt = db.prepare(
+        'INSERT INTO order_items (order_id, product_id, quantity, price) VALUES (?, ?, ?, ?)'
+      );
+      cart.forEach((item) => {
+        stmt.run(orderId, item.id, item.quantity, item.price);
+      });
+      stmt.finalize();
+
+      res.status(201).json({ message: 'Zamówienie zostało złożone pomyślnie!' });
     }
-
-    // Obliczamy całkowitą cenę zamówienia
-    const totalPrice = cart.reduce((total, item) => total + (item.price * item.quantity), 0);
-
-    // Tworzymy zamówienie w tabeli 'orders'
-    db.run('INSERT INTO orders (user_email, total_price) VALUES (?, ?)', [email, totalPrice], function (err) {
-        if (err) {
-            return res.status(500).json({ message: err.message });
-        }
-
-        const orderId = this.lastID; // ID ostatnio dodanego zamówienia
-
-        // Dodajemy produkty do tabeli 'order_items'
-        const stmt = db.prepare('INSERT INTO order_items (order_id, product_id, quantity, price) VALUES (?, ?, ?, ?)');
-        cart.forEach(item => {
-            stmt.run(orderId, item.id, item.quantity, item.price);
-        });
-        stmt.finalize();
-
-        res.status(201).json({ message: 'Zamówienie zostało złożone pomyślnie!' });
-    });
+  );
 });
+
+app.post('/register', (req, res) => {
+    const { name, email, password } = req.body;
+  
+    // Sprawdzamy, czy wszystkie dane zostały przesłane
+    if (!name || !email || !password) {
+      return res.status(400).json({ message: 'Proszę uzupełnić wszystkie pola.' });
+    }
+  
+    // Sprawdzamy, czy użytkownik już istnieje w bazie
+    db.get('SELECT id FROM users WHERE email = ?', [email], (err, row) => {
+      if (err) {
+        return res.status(500).json({ message: 'Błąd sprawdzania użytkownika.' });
+      }
+  
+      if (row) {
+        return res.status(400).json({ message: 'Użytkownik z tym emailem już istnieje.' });
+      }
+  
+      // Haszujemy hasło przed zapisaniem
+      const hashedPassword = bcrypt.hashSync(password, 10);
+  
+      // Dodajemy nowego użytkownika do bazy
+      db.run('INSERT INTO users (name, email, password) VALUES (?, ?, ?)', [name, email, hashedPassword], function (err) {
+        if (err) {
+          return res.status(500).json({ message: 'Błąd podczas rejestracji użytkownika.' });
+        }
+  
+        const newUser = {
+          id: this.lastID,
+          name: name,
+          email: email,
+        };
+  
+        res.status(201).json({ message: 'Zarejestrowano pomyślnie!', user: newUser });
+      });
+    });
+  });
+  
+  
 
 // Endpoint do logowania użytkownika
 app.post('/login', (req, res) => {
     const { email, password } = req.body;
-
+  
     if (!email || !password) {
-        return res.status(400).json({ message: 'Proszę uzupełnić wszystkie pola.' });
+      return res.status(400).json({ message: 'Proszę uzupełnić wszystkie pola.' });
     }
-
-    // Sprawdzenie, czy użytkownik istnieje w bazie
+  
+    // Sprawdzamy, czy użytkownik istnieje w bazie
     db.get('SELECT * FROM users WHERE email = ?', [email], (err, user) => {
-        if (err) {
-            return res.status(500).json({ message: err.message });
-        }
-        if (!user) {
-            return res.status(400).json({ message: 'Użytkownik nie znaleziony.' });
-        }
-
-        // Sprawdzenie hasła
-        const isPasswordCorrect = bcrypt.compareSync(password, user.password);
-        if (!isPasswordCorrect) {
-            return res.status(400).json({ message: 'Nieprawidłowe hasło.' });
-        }
-
-        // Logowanie udane - tworzymy sesję użytkownika
-        res.status(200).json({
-            message: 'Zalogowano pomyślnie!',
-            user: {
-                id: user.id,
-                name: user.name,
-                email: user.email
-            }
-        });
+      if (err) {
+        return res.status(500).json({ message: err.message });
+      }
+  
+      if (!user) {
+        return res.status(400).json({ message: 'Użytkownik nie znaleziony.' });
+      }
+  
+      // Weryfikujemy poprawność hasła
+      const isPasswordCorrect = bcrypt.compareSync(password, user.password);
+      if (!isPasswordCorrect) {
+        return res.status(400).json({ message: 'Nieprawidłowe hasło.' });
+      }
+  
+      // Jeśli hasło jest poprawne, zwracamy dane użytkownika (z wyjątkiem hasła)
+      res.status(200).json({
+        message: 'Zalogowano pomyślnie!',
+        user: {
+          id: user.id,
+          name: user.name,
+          email: user.email,
+        },
+      });
     });
+  });
+
+// Endpoint do składania zamówienia z uwzględnieniem emaila użytkownika
+app.post('/checkout', (req, res) => {
+  const { email, cart } = req.body; // Zamiast userId, teraz używamy email
+  if (!email || cart.length === 0) {
+    return res
+      .status(400)
+      .json({ message: 'Koszyk jest pusty lub brak użytkownika.' });
+  }
+
+  // Obliczanie łącznej ceny zamówienia
+  const totalPrice = cart.reduce(
+    (total, item) => total + item.price * item.quantity,
+    0
+  );
+
+  // Rozpoczynamy transakcję, aby dodać zamówienie i jego elementy
+  db.serialize(() => {
+    // Dodajemy zamówienie do tabeli `orders` (używając user_email zamiast user_id)
+    db.run(
+      'INSERT INTO orders (user_email, total_price) VALUES (?, ?)',
+      [email, totalPrice],
+      function (err) {
+        if (err) {
+          return res.status(500).json({ message: err.message });
+        }
+
+        const orderId = this.lastID; // ID zamówienia, które właśnie zostało dodane
+
+        // Teraz dodajemy przedmioty zamówienia do tabeli `order_items`
+        const stmt = db.prepare(
+          'INSERT INTO order_items (order_id, product_id, quantity, price) VALUES (?, ?, ?, ?)'
+        );
+        cart.forEach((item) => {
+          stmt.run(orderId, item.id, item.quantity, item.price);
+        });
+
+        stmt.finalize((err) => {
+          if (err) {
+            return res.status(500).json({ message: err.message });
+          }
+
+          res
+            .status(200)
+            .json({ message: 'Zamówienie zostało złożone pomyślnie!' });
+        });
+      }
+    );
+  });
+});
+
+// Endpoint zwracający produkty
+app.get('/products', (req, res) => {
+  db.all('SELECT * FROM products', [], (err, rows) => {
+    if (err) {
+      return res.status(500).json({ error: err.message });
+    }
+    res.json(rows); // Zwracamy dane produktów w formacie JSON
+  });
+});
+
+// Backend: Endpoint do pobierania szczegółowych danych produktu
+app.get('/products/:id', (req, res) => {
+  const { id } = req.params;
+  db.get('SELECT * FROM products WHERE id = ?', [id], (err, row) => {
+    if (err) {
+      return res.status(500).json({ message: err.message });
+    }
+    if (!row) {
+      return res.status(404).json({ message: 'Produkt nie znaleziony' });
+    }
+    res.json(row); // Zwracamy cały produkt, w tym detailed_description
+  });
 });
 
 // Uruchomienie serwera
 app.listen(PORT, () => {
-    console.log(`Server is running on http://localhost:${PORT}`);
+  console.log(`Server is running on http://localhost:${PORT}`);
 });

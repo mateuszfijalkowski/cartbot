@@ -42,7 +42,7 @@ const Checkout = ({ cart }) => {
     };
 
     return (
-        <div className="p-4 max-w-4xl mx-auto">
+        <div className="p-4 max-w-4xl mx-auto mt-20">
             <h2 className="text-white text-3xl font-bold mb-6">Podsumowanie zamówienia</h2>
             <div>
                 <h3 className="text-white text-2xl mb-4">
@@ -61,7 +61,7 @@ const Checkout = ({ cart }) => {
                             type="text"
                             value={name}
                             onChange={(e) => setName(e.target.value)}
-                            className="text-black w-full border p-2 mt-2 rounded-md"
+                            className="text-black w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-lime-500"
                             required
                         />
                     </label>
@@ -73,7 +73,7 @@ const Checkout = ({ cart }) => {
                             type="email"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
-                            className="text-black w-full border p-2 mt-2 rounded-md"
+                            className="text-black w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-lime-500"
                             required
                         />
                     </label>
@@ -85,7 +85,7 @@ const Checkout = ({ cart }) => {
                             type="text"
                             value={address}
                             onChange={(e) => setAddress(e.target.value)}
-                            className="text-black w-full border p-2 mt-2 rounded-md"
+                            className="text-black w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-lime-500"
                             required
                         />
                     </label>

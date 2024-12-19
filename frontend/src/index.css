@@ -10,8 +10,8 @@ h1 {
 }
 
 .header {
-    background-color: #4caf50; /* kolor zielony */
     position: fixed;
+    background-color: #4caf50; /* kolor zielony */
     width: 100%;
     top: 0;
     left: 0;

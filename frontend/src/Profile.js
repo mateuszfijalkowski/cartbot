@@ -9,7 +9,7 @@ const Profile = () => {
   }
 
   return (
-    <div className="text-white text-center p-4">
+    <div className="text-white text-center p-4 mt-20">
       <h2 className="text-4xl font-bold">
         <i className="fa-solid fa-heart"></i> Witaj, {user.name}!
       </h2>
