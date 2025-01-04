@@ -28,7 +28,7 @@ const Cart = ({ cart, removeFromCart }) => {
       {showMessage && (
         <div className="fixed inset-0 flex items-center justify-center bg-opacity-50 bg-gray-900 z-50">
           <div className="bg-red-600 text-white py-4 px-6 rounded-md shadow-md w-72 text-center">
-            <i className="fa-solid fa-face-frown text-3xl"></i>
+            <i className="fa-solid fa-xmark text-3xl"></i>
             <p>{showMessage}</p>
           </div>
         </div>

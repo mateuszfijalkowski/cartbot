@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import FilterSidebar from './FilterSidebar'; // Komponent do filtrowania
+import { useLocation } from 'react-router-dom';
 
 const Products = ({ handleAddToCart }) => {
   const [products, setProducts] = useState([]);
@@ -8,47 +9,59 @@ const Products = ({ handleAddToCart }) => {
   const [filters, setFilters] = useState({
     priceMin: 0,
     priceMax: 10000,
-    brand: '', // Filtrujemy tylko po marce i cenie
+    brand: '',
   });
-  const [searchQuery, setSearchQuery] = useState(''); // Stan dla wyszukiwania
+  const [searchQuery, setSearchQuery] = useState('');
+  const location = useLocation(); // Do obsługi query parameters
 
   useEffect(() => {
-    // Pobieranie produktów z backendu
     fetch('http://localhost:5000/products')
       .then((response) => response.json())
       .then((data) => {
         setProducts(data);
-        setFilteredProducts(data); // Na początku wyświetlamy wszystkie produkty
+        setFilteredProducts(data);
+
+        const queryParams = new URLSearchParams(location.search);
+        const category = queryParams.get('category');
+        if (category) {
+          filterByCategory(category);
+        }
       })
       .catch((error) => console.error('Błąd pobierania produktów:', error));
-  }, []);
+  }, [location.search]);
 
-  // Funkcja do stosowania filtrów
+  const filterByCategory = (category) => {
+    const filtered = products.filter(
+      (product) => product.category.toLowerCase() === category.toLowerCase()
+    );
+    setFilteredProducts(filtered);
+  };
+
   const applyFilters = (newFilters) => {
     setFilters(newFilters);
 
     let filtered = [...products];
 
-    // Filtrujemy po cenie
     if (newFilters.priceMin) {
-      filtered = filtered.filter(
-        (product) => product.price >= newFilters.priceMin
-      );
+      filtered = filtered.filter((product) => product.price >= newFilters.priceMin);
     }
     if (newFilters.priceMax) {
-      filtered = filtered.filter(
-        (product) => product.price <= newFilters.priceMax
-      );
+      filtered = filtered.filter((product) => product.price <= newFilters.priceMax);
     }
-
-    // Filtrujemy po marce
     if (newFilters.brand) {
-      filtered = filtered.filter(
-        (product) => product.brand === newFilters.brand
-      );
+      filtered = filtered.filter((product) => product.brand === newFilters.brand);
     }
 
-    setFilteredProducts(filtered); // Przekazujemy przefiltrowane produkty
+    setFilteredProducts(filtered);
+  };
+
+  const clearFilters = () => {
+    setFilters({
+      priceMin: 0,
+      priceMax: 10000,
+      brand: '',
+    });
+    setFilteredProducts(products);
   };
 
   const handleSearch = (e) => {
@@ -63,6 +76,7 @@ const Products = ({ handleAddToCart }) => {
 
     setFilteredProducts(filtered);
   };
+
 
   // Funkcja do grupowania produktów po kategorii
   const groupProductsByCategory = (products) => {
