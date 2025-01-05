@@ -1,83 +1,103 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect } from "react";
 import {
   BrowserRouter as Router,
   Routes,
   Route,
   Link,
   useNavigate,
-} from 'react-router-dom'
-import Products from './Products'
-import ProductsPage from './ProductsPage' // Import nowej strony
-import Cart from './Cart'
-import Checkout from './Checkout'
-import Register from './Register'
-import Login from './Login'
-import { UserProvider } from './UserContext'
-import Profile from './Profile'
-import ProductDetails from './ProductDetails'
-import OrderConfirmation from './OrderConfirmation'
-import Contact from './Contact'
-import '@fortawesome/fontawesome-free/css/all.min.css'
-import Chatbot from './Chatbot'
+} from "react-router-dom";
+import Products from "./Products";
+import ProductsPage from "./ProductsPage"; // Import nowej strony
+import Cart from "./Cart";
+import Checkout from "./Checkout";
+import Register from "./Register";
+import Login from "./Login";
+import { UserProvider } from "./UserContext";
+import Profile from "./Profile";
+import ProductDetails from "./ProductDetails";
+import OrderConfirmation from "./OrderConfirmation";
+import Contact from "./Contact";
+import "@fortawesome/fontawesome-free/css/all.min.css";
+import Chatbot from "./Chatbot";
 
 function App() {
+  const [user, setUser] = useState(null); // Zalogowany użytkownik
+  const [favorites, setFavorites] = useState([]); // Ulubione produkty
+  const [showMessage, setShowMessage] = useState("");
   const [cart, setCart] = useState(
-    JSON.parse(localStorage.getItem('cart')) || [],
-  )
-  const [showMessage, setShowMessage] = useState('')
-  const [user, setUser] = useState(null)
+    JSON.parse(localStorage.getItem("cart")) || []
+  );
 
   useEffect(() => {
-    const storedUser = JSON.parse(localStorage.getItem('user'))
+    const storedUser = JSON.parse(localStorage.getItem("user"));
     if (storedUser) {
-      setUser(storedUser)
+      setUser(storedUser);
     }
-  }, [])
+  }, []);
 
   const handleAddToCart = (product) => {
-    const existingProduct = cart.find((item) => item.id === product.id)
+    setIsOrderPlaced(false); // Resetujemy, gdy użytkownik dodaje nowy produkt
+    const existingProduct = cart.find((item) => item.id === product.id);
 
     if (existingProduct) {
       const updatedCart = cart.map((item) =>
-        item.id === product.id
-          ? { ...item, quantity: item.quantity + 1 }
-          : item,
-      )
-      setCart(updatedCart)
-      localStorage.setItem('cart', JSON.stringify(updatedCart))
+        item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item
+      );
+      setCart(updatedCart);
+      localStorage.setItem("cart", JSON.stringify(updatedCart));
     } else {
-      const updatedCart = [...cart, { ...product, quantity: 1 }]
-      setCart(updatedCart)
-      localStorage.setItem('cart', JSON.stringify(updatedCart))
+      const updatedCart = [...cart, { ...product, quantity: 1 }];
+      setCart(updatedCart);
+      localStorage.setItem("cart", JSON.stringify(updatedCart));
     }
 
-    setShowMessage(`${product.name} został dodany do koszyka!`)
+    setShowMessage(`${product.name} został dodany do koszyka!`);
     setTimeout(() => {
-      setShowMessage('')
-    }, 1500)
-  }
+      setShowMessage("");
+    }, 1500);
+  };
 
   const removeFromCart = (product) => {
     const updatedCart = cart
       .map((item) =>
-        item.id === product.id
-          ? { ...item, quantity: item.quantity - 1 }
-          : item,
+        item.id === product.id ? { ...item, quantity: item.quantity - 1 } : item
       )
-      .filter((item) => item.quantity > 0)
-    setCart(updatedCart)
-    localStorage.setItem('cart', JSON.stringify(updatedCart))
-  }
+      .filter((item) => item.quantity > 0);
+    setCart(updatedCart);
+    localStorage.setItem("cart", JSON.stringify(updatedCart));
+  };
+
+  const [isOrderPlaced, setIsOrderPlaced] = useState(false);
+  <Chatbot cart={cart} isOrderPlaced={isOrderPlaced} />;
 
   const login = (userData) => {
-    setUser(userData)
-    localStorage.setItem('user', JSON.stringify(userData))
-  }
+    setUser(userData);
+    localStorage.setItem("user", JSON.stringify(userData));
+  };
 
   const logout = () => {
-    setUser(null)
-    localStorage.removeItem('user')
-  }
+    setUser(null);
+    localStorage.removeItem("user");
+  };
+
+  const handleToggleFavorite = (product) => {
+    if (!user) {
+      alert("Musisz być zalogowany, aby dodać produkt do ulubionych!");
+      return;
+    }
+
+    setFavorites((prevFavorites) => {
+      const isAlreadyFavorite = prevFavorites.some(
+        (fav) => fav.id === product.id
+      );
+
+      if (isAlreadyFavorite) {
+        return prevFavorites.filter((fav) => fav.id !== product.id);
+      } else {
+        return [...prevFavorites, product];
+      }
+    });
+  };
 
   return (
     <UserProvider>
@@ -92,11 +112,18 @@ function App() {
               </div>
             </div>
           )}
-          <Chatbot />
+          <Chatbot cart={cart} setCart={setCart} />
           <Routes>
             <Route
               path="/"
-              element={<Products handleAddToCart={handleAddToCart} />}
+              element={
+                <Products
+                  user={user}
+                  favorites={favorites}
+                  handleToggleFavorite={handleToggleFavorite}
+                  handleAddToCart={handleAddToCart}
+                />
+              }
             />
             <Route
               path="/products"
@@ -107,8 +134,20 @@ function App() {
               path="/cart"
               element={<Cart cart={cart} removeFromCart={removeFromCart} />}
             />
-            <Route path="/checkout" element={<Checkout cart={cart} />} />
-            <Route path="/profile" element={<Profile user={user} />} />
+            <Route
+              path="/checkout"
+              element={
+                <Checkout
+                  cart={cart}
+                  setCart={setCart} // Przekazujemy funkcję setCart do resetowania koszyka
+                />
+              }
+            />
+            <Route
+              path="/profile"
+              element={<Profile user={user} favorites={favorites} />}
+            />
+
             <Route path="/register" element={<Register login={login} />} />
             <Route path="/login" element={<Login login={login} />} />
             <Route
@@ -122,17 +161,17 @@ function App() {
         </div>
       </Router>
     </UserProvider>
-  )
+  );
 }
 
 const Header = ({ cart, user, logout }) => {
-  const navigate = useNavigate()
-  const totalQuantity = cart.reduce((total, item) => total + item.quantity, 0)
+  const navigate = useNavigate();
+  const totalQuantity = cart.reduce((total, item) => total + item.quantity, 0);
 
   const handleLogout = () => {
-    logout()
-    navigate('/')
-  }
+    logout();
+    navigate("/");
+  };
 
   return (
     <header className="bg-lime-400 text-black p-4 w-full fixed top-0 left-0 z-50">
@@ -189,35 +228,35 @@ const Header = ({ cart, user, logout }) => {
         </nav>
       </div>
     </header>
-  )
-}
+  );
+};
 
 const Footer = () => {
-  const [showButton, setShowButton] = useState(false)
+  const [showButton, setShowButton] = useState(false);
 
   const handleScroll = () => {
-    const scrollPosition = window.scrollY + window.innerHeight
-    const documentHeight = document.documentElement.scrollHeight
+    const scrollPosition = window.scrollY + window.innerHeight;
+    const documentHeight = document.documentElement.scrollHeight;
 
     if (scrollPosition === documentHeight) {
-      setShowButton(true)
+      setShowButton(true);
     } else {
-      setShowButton(false)
+      setShowButton(false);
     }
-  }
+  };
 
   useEffect(() => {
-    window.addEventListener('scroll', handleScroll)
+    window.addEventListener("scroll", handleScroll);
 
     return () => {
-      window.removeEventListener('scroll', handleScroll)
-    }
-  }, [])
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, []);
 
   return (
     <footer
       className={`fixed bottom-4 left-1/2 transform -translate-x-1/2 z-50 transition-opacity duration-300 ${
-        showButton ? 'opacity-100' : 'opacity-0'
+        showButton ? "opacity-100" : "opacity-0"
       }`}
     >
       <Link
@@ -227,7 +266,7 @@ const Footer = () => {
         <i className="fa-solid fa-phone mr-2"></i> Kontakt
       </Link>
     </footer>
-  )
-}
+  );
+};
 
-export default App
+export default App;

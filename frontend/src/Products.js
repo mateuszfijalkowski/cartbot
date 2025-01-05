@@ -1,33 +1,33 @@
-import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import FilterSidebar from './FilterSidebar'; // Komponent do filtrowania
-import { useLocation } from 'react-router-dom';
+import React, { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
+import FilterSidebar from "./FilterSidebar"; // Komponent do filtrowania
+import { useLocation } from "react-router-dom";
 
-const Products = ({ handleAddToCart }) => {
+const Products = ({ handleAddToCart, handleToggleFavorite, favorites }) => {
   const [products, setProducts] = useState([]);
   const [filteredProducts, setFilteredProducts] = useState([]);
   const [filters, setFilters] = useState({
     priceMin: 0,
     priceMax: 10000,
-    brand: '',
+    brand: "",
   });
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState("");
   const location = useLocation(); // Do obsługi query parameters
 
   useEffect(() => {
-    fetch('http://localhost:5000/products')
+    fetch("http://localhost:5000/products")
       .then((response) => response.json())
       .then((data) => {
         setProducts(data);
         setFilteredProducts(data);
 
         const queryParams = new URLSearchParams(location.search);
-        const category = queryParams.get('category');
+        const category = queryParams.get("category");
         if (category) {
           filterByCategory(category);
         }
       })
-      .catch((error) => console.error('Błąd pobierania produktów:', error));
+      .catch((error) => console.error("Błąd pobierania produktów:", error));
   }, [location.search]);
 
   const filterByCategory = (category) => {
@@ -43,13 +43,19 @@ const Products = ({ handleAddToCart }) => {
     let filtered = [...products];
 
     if (newFilters.priceMin) {
-      filtered = filtered.filter((product) => product.price >= newFilters.priceMin);
+      filtered = filtered.filter(
+        (product) => product.price >= newFilters.priceMin
+      );
     }
     if (newFilters.priceMax) {
-      filtered = filtered.filter((product) => product.price <= newFilters.priceMax);
+      filtered = filtered.filter(
+        (product) => product.price <= newFilters.priceMax
+      );
     }
     if (newFilters.brand) {
-      filtered = filtered.filter((product) => product.brand === newFilters.brand);
+      filtered = filtered.filter(
+        (product) => product.brand === newFilters.brand
+      );
     }
 
     setFilteredProducts(filtered);
@@ -59,7 +65,7 @@ const Products = ({ handleAddToCart }) => {
     setFilters({
       priceMin: 0,
       priceMax: 10000,
-      brand: '',
+      brand: "",
     });
     setFilteredProducts(products);
   };
@@ -76,7 +82,6 @@ const Products = ({ handleAddToCart }) => {
 
     setFilteredProducts(filtered);
   };
-
 
   // Funkcja do grupowania produktów po kategorii
   const groupProductsByCategory = (products) => {
@@ -143,22 +148,36 @@ const Products = ({ handleAddToCart }) => {
                         to={`/product/${product.id}`}
                         className="text-xl font-semibold mb-2 text-black hover:text-lime-600"
                       >
-                        {product.name.split('\n').map((line, index) => (
+                        {product.name.split("\n").map((line, index) => (
                           <span key={index}>
                             {line}
                             <br />
                           </span>
                         ))}
                       </Link>
-                      <p className="text-gray-600 mb-2">{product.description}</p>
+                      <p className="text-gray-600 mb-2">
+                        {product.description}
+                      </p>
                       <p className="font-bold text-lg">{product.price} zł</p>
                     </div>
-                    <button
-                      className="mt-4 w-full bg-lime-600 text-white py-2 rounded-md hover:bg-lime-500 transition duration-300"
-                      onClick={() => handleAddToCart(product)}
-                    >
-                      Dodaj do koszyka
-                    </button>
+                    <div className="flex justify-between items-center mt-4">
+                      <button
+                        className="flex-grow bg-lime-600 text-white px-4 py-2 rounded-md hover:bg-lime-500 transition duration-300 mr-4"
+                        onClick={() => handleAddToCart(product)}
+                      >
+                        Dodaj do koszyka
+                      </button>
+                      <button
+                        className={`w-10 h-10 flex items-center justify-center border-2 ${
+                          favorites.some((fav) => fav.id === product.id)
+                            ? "bg-red-500 text-white"
+                            : "border-red-500 text-red-500"
+                        } rounded-full hover:bg-red-500 hover:text-white transition duration-300`}
+                        onClick={() => handleToggleFavorite(product)}
+                      >
+                        <i className="fa-solid fa-heart"></i>
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>

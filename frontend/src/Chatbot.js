@@ -1,162 +1,385 @@
-import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 
-const Chatbot = () => {
+const Chatbot = ({ cart }) => {
   const [messages, setMessages] = useState([]);
-  const [userMessage, setUserMessage] = useState('');
-  const [orderNumber, setOrderNumber] = useState(''); // Zarządzanie numerem zamówienia
+  const [userMessage, setUserMessage] = useState("");
+  const [orderNumber, setOrderNumber] = useState(""); // Zarządzanie numerem zamówienia
   const [isChatbotOpen, setIsChatbotOpen] = useState(false);
   const [products, setProducts] = useState([]); // Przechowywanie produktów
+  const [activeInput, setActiveInput] = useState(null); // Do obsługi dynamicznego trybu
+  const [isReminderSet, setIsReminderSet] = useState(false); // Flaga przypomnienia
+  const [hasNewItemAdded, setHasNewItemAdded] = useState(false); // Śledzenie, czy nowy produkt został dodany
 
   useEffect(() => {
     // Pobieranie produktów z backendu
-    fetch('http://localhost:5000/products')
+    fetch("http://localhost:5000/products")
       .then((response) => response.json())
       .then((data) => setProducts(data))
-      .catch((error) => console.error('Błąd pobierania produktów:', error));
+      .catch((error) => console.error("Błąd pobierania produktów:", error));
   }, []);
 
+  // Funkcja obsługująca wiadomość powitalną
+  const sendWelcomeMessage = () => {
+    const welcomeMessage = {
+      text: "Cześć! Jak mogę Ci pomóc? 😄",
+      sender: "bot",
+    };
+    const instructionsMessage = {
+      text: `Skorzystaj z komend, które wspomogą Cię podczas dokonywania zakupów:<br />
+      - <b>Szukam [produkt] </b> (np. Szukam laptop)<br />
+      - <b>Porównaj [marka] i [marka] w kategorii [produkt] </b> (np. Porównaj Samsung i Apple w kategorii smartphone) <br /> <br />
+      <b> Lub użyj gotowych przycisków poniżej. </b>`,
+      sender: "bot",
+    };
+    setMessages([welcomeMessage, instructionsMessage]);
+  };
+
+  const sendFinalizationSteps = () => {
+    const finalizationMessage = {
+      text: `
+        <p>Hej! 🛒 Do finalizacji zamówienia zostały Ci tylko <strong>3 kroki</strong>:</p>
+        <ul>
+          <li>1️⃣ Przejdź do koszyka i kliknij "Przejdź do kasy".</li>
+          <li>2️⃣ Wypełnij dane kontaktowe i wybierz metodę płatności.</li>
+          <li>3️⃣ Zatwierdź zamówienie!</li>
+        </ul>
+      `,
+      sender: "bot",
+    };
+    setMessages((prevMessages) => [...prevMessages, finalizationMessage]);
+  };
+  
+  // Ustawienie przypomnienia o złożeniu zamówienia
+  useEffect(() => {
+    if (cart && cart.length > 0 && !isReminderSet) {
+      // Ustaw timer dla przypomnienia
+      const timer = setTimeout(() => {
+        setIsReminderSet(true); // Flaga do uruchomienia pingu
+        sendFinalizationSteps(); // Wyślij wiadomość z instrukcjami
+      }, 2 * 60 * 1000); // 5 sekund dla testów, później zmień na 2 * 60 * 1000 dla 2 minut
+  
+      return () => clearTimeout(timer); // Czyść timer przy zmianach
+    }
+  }, [cart, isReminderSet]);
+
+  const toggleChatbot = () => {
+    setIsChatbotOpen(!isChatbotOpen);
+    if (!isChatbotOpen) {
+      // Dodanie wiadomości powitalnej przy otwarciu
+      sendWelcomeMessage();
+  
+      // Jeśli flaga przypomnienia jest ustawiona, wysyłamy wiadomość od razu po otwarciu
+      if (isReminderSet) {
+        sendFinalizationSteps();
+        setIsReminderSet(false); // Resetujemy flagę przypomnienia
+      }
+    }
+  };
+  
+  
   const handleRecommendations = (category) => {
     const filteredProducts = products.filter(
       (product) => product.category.toLowerCase() === category.toLowerCase()
     );
-  
+
     if (filteredProducts.length > 0) {
       const productLinks = filteredProducts
         .map(
           (product) =>
             `<a href="/product/${product.id}" target="_blank" class="text-lime-500 underline">${product.name}</a> - ${product.description}`
         )
-        .join('<br />');
-    
+        .join("<br />");
+
       const viewAllLink = `<br /><br /><a href="/products?category=${category}" target="_self" class="text-lime-500 underline">Zobacz wszystkie produkty w kategorii ${category}</a>`;
-    
+
       const headerText = `<p class="text-black font-bold mb-2">Poniżej znajdziesz wszystkie produkty w ofercie sklepu w wybranej kategorii 😀</p>`;
-    
+
       return headerText + productLinks + viewAllLink;
     } else {
-      return 'Przepraszam, nie mamy produktów w tej kategorii.';
-    }    
-  };
-  
-  const handleSendMessage = () => {
-    if (userMessage.trim() !== '') {
-      const newMessage = { text: userMessage, sender: 'user' };
-      setMessages([...messages, newMessage]);
-
-      let botResponse = '';
-      switch (true) {
-        case userMessage.toLowerCase().includes('telefon'):
-          botResponse = handleRecommendations('smartphone');
-          break;
-        case userMessage.toLowerCase().includes('laptop'):
-          botResponse = handleRecommendations('laptop');
-          break;
-        case userMessage.toLowerCase().includes('tablet'):
-          botResponse = handleRecommendations('tablet');
-          break;
-        case userMessage.toLowerCase().includes('smartwatch'):
-          botResponse = handleRecommendations('smartwatch');
-          break;
-        case userMessage.toLowerCase().includes('słuchawki'):
-          botResponse = handleRecommendations('sluchawki');
-          break;
-        case userMessage.toLowerCase().includes('akcesoria'):
-          botResponse = handleRecommendations('akcesoria');
-          break;
-        default:
-          botResponse = 'Przepraszam, nie rozumiem tego pytania.';
-          break;
-      }
-
-      const botMessage = { text: botResponse, sender: 'bot' };
-      setMessages([...messages, newMessage, botMessage]);
-
-      setUserMessage('');
+      return "Przepraszam, nie mamy produktów w tej kategorii.";
     }
   };
 
+  const handleSendMessage = () => {
+    if (userMessage.trim() !== "") {
+      const newMessage = { text: userMessage, sender: "user" };
+      setMessages([...messages, newMessage]);
+
+      let botResponse = "";
+      switch (true) {
+        case userMessage.toLowerCase().includes("telefon"):
+          botResponse = handleRecommendations("smartphone");
+          break;
+        case userMessage.toLowerCase().includes("laptop"):
+          botResponse = handleRecommendations("laptop");
+          break;
+        case userMessage.toLowerCase().includes("tablet"):
+          botResponse = handleRecommendations("tablet");
+          break;
+        case userMessage.toLowerCase().includes("smartwatch"):
+          botResponse = handleRecommendations("smartwatch");
+          break;
+        case userMessage.toLowerCase().includes("słuchawki"):
+          botResponse = handleRecommendations("sluchawki");
+          break;
+        case userMessage.toLowerCase().includes("akcesoria"):
+          botResponse = handleRecommendations("akcesoria");
+          break;
+        default:
+          botResponse = "Przepraszam, nie rozumiem tego pytania.";
+          break;
+      }
+
+      const compareMatch = userMessage.match(
+        /porównaj (\w+) i (\w+) w kategorii (\w+)/i
+      );
+
+      if (compareMatch) {
+        const [_, keyword1, keyword2, category] = compareMatch;
+        const validCategories = [
+          "laptop",
+          "smartphone",
+          "tablet",
+          "smartwatch",
+          "sluchawki",
+          "akcesoria",
+        ];
+
+        if (!validCategories.includes(category.toLowerCase())) {
+          const botResponse = `Podana kategoria "${category}" jest nieprawidłowa. Dostępne kategorie to: laptop, smartphone, tablet, smartwatch, słuchawki, akcesoria.`;
+          const botMessage = { text: botResponse, sender: "bot" };
+          setMessages([
+            ...messages,
+            { text: userMessage, sender: "user" },
+            botMessage,
+          ]);
+        } else {
+          const botResponse = handleCompareProducts(
+            keyword1,
+            keyword2,
+            category
+          );
+          const botMessage = { text: botResponse, sender: "bot" };
+          setMessages([
+            ...messages,
+            { text: userMessage, sender: "user" },
+            botMessage,
+          ]);
+        }
+
+        setUserMessage("");
+        return;
+      }
+
+      const botMessage = { text: botResponse, sender: "bot" };
+      setMessages([...messages, newMessage, botMessage]);
+
+      setUserMessage("");
+    }
+  };
+
+  const handleCompareProducts = (keyword1, keyword2, category) => {
+    // Filtrujemy produkty na podstawie kategorii
+    const filteredProducts = products.filter(
+      (product) => product.category.toLowerCase() === category.toLowerCase()
+    );
+
+    // Znajdujemy produkty na podstawie marki
+    const product1 = filteredProducts.find((product) =>
+      product.name.toLowerCase().includes(keyword1.toLowerCase())
+    );
+
+    const product2 = filteredProducts.find((product) =>
+      product.name.toLowerCase().includes(keyword2.toLowerCase())
+    );
+
+    // Sprawdzamy, czy oba produkty zostały znalezione
+    if (!product1 || !product2) {
+      return "Nie znaleziono obu produktów w wybranej kategorii. Upewnij się, że podałeś odpowiednie słowa kluczowe i kategorię.";
+    }
+
+    // Parsujemy szczegóły techniczne obu produktów
+    let details1, details2;
+    try {
+      details1 = JSON.parse(product1.detailed_description);
+      details2 = JSON.parse(product2.detailed_description);
+    } catch (error) {
+      return "Błąd podczas odczytywania szczegółów technicznych produktów.";
+    }
+
+    // Wybieramy wspólne klucze dla danej kategorii
+    const categoryAttributes = {
+      laptop: ["Procesor", "RAM", "Dysk SSD", "Karta graficzna", "Ekran"],
+      smartphone: [
+        "Wyświetlacz",
+        "Pamięć wbudowana [GB]",
+        "Procesor",
+        "Aparat",
+        "Komunikacja",
+      ],
+      tablet: [
+        "Wyświetlacz",
+        "Pamięć wbudowana [GB]",
+        "Procesor",
+        "Komunikacja",
+      ],
+      smartwatch: ["Rodzaj", "Pulsoksymetr", "Komunikacja", "GPS"],
+      sluchawki: ["Typ słuchawek", "Czas pracy [h]", "Kolor"],
+      akcesoria: ["Typ", "Materiał", "Długość [m]"],
+    };
+
+    const attributes = categoryAttributes[category.toLowerCase()] || [];
+
+    // Generujemy tabelę porównawczą
+    const comparisonTable = `
+      <table class="w-full text-left border-collapse mt-4">
+        <thead>
+          <tr>
+            <th class="border-b-2 py-2 px-4">Atrybut</th>
+            <th class="border-b-2 py-2 px-4">${product1.name}</th>
+            <th class="border-b-2 py-2 px-4">${product2.name}</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${attributes
+            .map((key) => {
+              const value1 = details1[key] || "Brak danych";
+              const value2 = details2[key] || "Brak danych";
+              return `
+                <tr>
+                  <td class="border-b py-2 px-4">${key}</td>
+                  <td class="border-b py-2 px-4">${value1}</td>
+                  <td class="border-b py-2 px-4">${value2}</td>
+                </tr>
+              `;
+            })
+            .join("")}
+          <tr>
+            <td class="border-b py-2 px-4">Cena</td>
+            <td class="border-b py-2 px-4">${
+              product1.price || "Brak danych"
+            } zł</td>
+            <td class="border-b py-2 px-4">${
+              product2.price || "Brak danych"
+            } zł</td>
+          </tr>
+        </tbody>
+      </table>
+    `;
+
+    // Dodajemy link do strony kategorii
+    const viewAllLink = `
+      <p class="mt-4">
+        <a href="/products?category=${category}" target="_self" class="text-lime-500 underline">
+          Zobacz bardziej szczegółowy opis oraz resztę produktów w kategorii ${category}
+        </a>
+      </p>
+    `;
+
+    return `
+      <p class="text-black font-bold mb-2">Porównanie wybranych produktów w kategorii <span class="text-lime-500">${category}</span>:</p>
+      ${comparisonTable}
+      ${viewAllLink}
+    `;
+  };
+
   const handleCheckOrderStatus = () => {
-    if (orderNumber) {
-      console.log(`Sprawdzam status zamówienia: ${orderNumber}`);
+    if (orderNumber.trim() !== "") {
+      const randomDays = Math.floor(Math.random() * 4) + 2; // Losowa liczba od 2 do 5
+      const botResponse = `Twoje zamówienie zostało wysłane i jest w drodze. Przewidywana dostawa: ${randomDays} dni.`;
+
+      const botMessage = { text: botResponse, sender: "bot" };
+      setMessages((prevMessages) => [...prevMessages, botMessage]);
+
+      setOrderNumber(""); // Reset pola tekstowego
     } else {
-      console.log('Numer zamówienia nie został podany.');
+      const botResponse = "Proszę podać numer zamówienia.";
+      const botMessage = { text: botResponse, sender: "bot" };
+      setMessages((prevMessages) => [...prevMessages, botMessage]);
     }
   };
 
   const handleButtonClick = (buttonText) => {
-    const userMessage = `${buttonText}`;
-    setMessages([...messages, { text: userMessage, sender: 'user' }]);
-  
-    let botResponse;
+    const userMessage = { text: buttonText, sender: "user" };
+    setMessages((prevMessages) => [...prevMessages, userMessage]);
+
     switch (buttonText) {
-      case 'Status zamówienia':
-        botResponse = (
-          <div>
-            <p>Proszę podaj numer swojego zamówienia, a sprawdzę jego status.</p>
-            <input
-              type="text"
-              value={orderNumber}
-              placeholder="Wpisz numer zamówienia"
-              className="w-full p-2 mt-2 mb-2 bg-white text-black border rounded-md"
-              onChange={(e) => setOrderNumber(e.target.value)}
-            />
-            <button
-              onClick={handleCheckOrderStatus}
-              className="bg-lime-600 text-white py-1 px-3 rounded-md hover:text-lime-800"
-            >
-              Sprawdź status
-            </button>
-          </div>
-        );
+      case "Status zamówienia":
+        setActiveInput("orderStatus"); // Aktywuj tryb dla numeru zamówienia
+        const botMessage = {
+          text: "Proszę podaj numer swojego zamówienia, a sprawdzę jego status.",
+          sender: "bot",
+        };
+        setMessages((prevMessages) => [...prevMessages, botMessage]);
         break;
-      case 'Pomoc techniczna':
-        botResponse = (
-          <div>
-            <p>
-              Zespół wsparcia technicznego jest dostępny w godzinach pracy sklepu. Zapraszamy do kontaktu pod
-              zakładką Kontakt.
-            </p>
-            <Link
-              to="/contact"
-              className="mt-2 inline-block text-white hover:text-lime-800 bg-lime-600 py-1 px-3 rounded-md"
-            >
-              Przejdź do kontaktu
-            </Link>
-          </div>
-        );
+      case "Pomoc techniczna":
+        const helpMessage = {
+          text: (
+            <div>
+              <p>
+                Zespół wsparcia technicznego jest dostępny w godzinach pracy
+                sklepu. Zapraszamy do kontaktu pod zakładką Kontakt.
+              </p>
+              <Link
+                to="/contact"
+                className="mt-2 inline-block text-white hover:text-lime-800 bg-lime-600 py-1 px-3 rounded-md"
+              >
+                Przejdź do kontaktu
+              </Link>
+            </div>
+          ),
+          sender: "bot",
+        };
+        setMessages((prevMessages) => [...prevMessages, helpMessage]);
         break;
-      case 'Wysyłka':
-        botResponse = 'Zazwyczaj wysyłka z naszego sklepu zajmuje od 2 do 5 dni roboczych.';
+      case "Wysyłka":
+        setMessages((prevMessages) => [
+          ...prevMessages,
+          {
+            text: "Zazwyczaj wysyłka z naszego sklepu zajmuje od 2 do 5 dni roboczych.",
+            sender: "bot",
+          },
+        ]);
         break;
-      case 'Metody płatności':
-        botResponse = 'Oferujemy płatności kartą, przelewem online oraz przy odbiorze.';
+      case "Metody płatności":
+        setMessages((prevMessages) => [
+          ...prevMessages,
+          {
+            text: "Oferujemy płatności kartą, przelewem online oraz przy odbiorze.",
+            sender: "bot",
+          },
+        ]);
         break;
       default:
-        botResponse = 'Przepraszam, nie rozumiem tego pytania.';
+        setMessages((prevMessages) => [
+          ...prevMessages,
+          { text: "Przepraszam, nie rozumiem tego pytania.", sender: "bot" },
+        ]);
         break;
     }
-  
-    const botMessage = { text: botResponse, sender: 'bot' };
-    setMessages((prevMessages) => [...prevMessages, botMessage]);
-  };
-  
-
-  const toggleChatbot = () => {
-    setIsChatbotOpen(!isChatbotOpen);
   };
 
   return (
     <div>
       <button
-        className="fixed bottom-4 left-5 z-50 p-3 bg-lime-600 rounded-full text-black size-16 flex items-center justify-center"
-        onClick={toggleChatbot}
+        className={`fixed bottom-4 left-5 z-50 p-3 bg-lime-600 rounded-full text-black size-16 flex items-center justify-center ${
+          !isChatbotOpen && isReminderSet ? "animate-bounce" : ""
+        }`}
+        onClick={() => {
+          toggleChatbot();
+          setIsReminderSet(false); // Resetujemy animację po otwarciu
+        }}
       >
-        {isChatbotOpen ? <i className="fa-solid fa-x"></i> : <i className="fa-solid fa-comments"></i>}
+        {isChatbotOpen ? (
+          <i className="fa-solid fa-x"></i>
+        ) : (
+          <i className="fa-solid fa-robot text-3xl"></i>
+        )}
       </button>
 
       {isChatbotOpen && (
-        <div className="chatbot-container fixed bottom-16 left-5 w-[600px] max-h-[80vh] p-4 bg-zinc-800 rounded-lg shadow-lg z-50 mb-8">
+        <div className="chatbot-container fixed bottom-16 left-5 w-[625px] max-h-[700px] p-4 bg-zinc-800 rounded-lg shadow-lg z-50 mb-8">
           <div className="chatbot-header flex justify-between items-center">
             <h3 className="text-white">Chatbot</h3>
             <button className="text-white" onClick={toggleChatbot}>
@@ -165,52 +388,79 @@ const Chatbot = () => {
           </div>
 
           <div className="chatbot-messages overflow-y-auto h-full p-2 border-b">
-  {messages.map((message, index) => (
-    <div
-      key={index}
-      className={`chat-message mb-2 ${message.sender === 'user' ? 'text-right' : 'text-left'}`}
-    >
-      {typeof message.text === 'string' ? (
-        <p
-          className={
-            message.sender === 'user'
-              ? 'bg-lime-600 text-white p-2 rounded-md'
-              : 'bg-gray-200 p-2 rounded-md'
-          }
-          dangerouslySetInnerHTML={{ __html: message.text }}
-        ></p>
-      ) : (
-        <div className="bg-gray-200 p-2 rounded-md">{message.text}</div>
-      )}
-    </div>
-  ))}
-</div>
+            {messages.map((message, index) => (
+              <div
+                key={index}
+                className={`chat-message mb-2 ${
+                  message.sender === "user" ? "text-right" : "text-left"
+                }`}
+              >
+                {typeof message.text === "string" ? (
+                  <p
+                    className={
+                      message.sender === "user"
+                        ? "bg-lime-600 text-white p-2 rounded-md"
+                        : "bg-gray-200 p-2 rounded-md"
+                    }
+                    dangerouslySetInnerHTML={{ __html: message.text }}
+                  ></p>
+                ) : (
+                  <div className="bg-gray-200 p-2 rounded-md">
+                    {message.text}
+                  </div>
+                )}
+              </div>
+            ))}
 
+            {/* Dynamiczne pole do wpisywania numeru zamówienia */}
+            {activeInput === "orderStatus" && (
+              <div className="mt-4">
+                <input
+                  type="text"
+                  value={orderNumber}
+                  onChange={(e) => setOrderNumber(e.target.value)}
+                  placeholder="Wpisz numer zamówienia"
+                  className="w-full p-2 mt-2 mb-2 bg-white text-black border rounded-md"
+                />
+                <button
+                  onClick={() => {
+                    handleCheckOrderStatus();
+                    setActiveInput(null); // Wyłącz tryb po sprawdzeniu
+                  }}
+                  className="bg-lime-600 text-white py-1 px-3 rounded-md hover:bg-lime-500"
+                >
+                  Sprawdź status
+                </button>
+              </div>
+            )}
+          </div>
 
           <div className="chatbot-buttons mt-4">
             <button
-              onClick={() => handleButtonClick('Status zamówienia')}
+              onClick={() => handleButtonClick("Status zamówienia")}
               className="w-full p-2 bg-lime-600 text-black rounded-md mb-2"
             >
               <i className="fa-brands fa-shopify mr-2"></i> Status zamówienia
             </button>
             <button
-              onClick={() => handleButtonClick('Wysyłka')}
+              onClick={() => handleButtonClick("Wysyłka")}
               className="w-full p-2 bg-lime-600 text-black rounded-md mb-2"
             >
               <i className="fa-solid fa-truck-fast mr-2"></i> Wysyłka
             </button>
             <button
-              onClick={() => handleButtonClick('Metody płatności')}
+              onClick={() => handleButtonClick("Metody płatności")}
               className="w-full p-2 bg-lime-600 text-black rounded-md mb-2"
             >
-              <i className="fa-regular fa-credit-card mr-2"></i> Metody płatności
+              <i className="fa-regular fa-credit-card mr-2"></i> Metody
+              płatności
             </button>
             <button
-              onClick={() => handleButtonClick('Pomoc techniczna')}
+              onClick={() => handleButtonClick("Pomoc techniczna")}
               className="w-full p-2 bg-lime-600 text-black rounded-md mb-2"
             >
-              <i className="fa-regular fa-circle-question mr-2"></i> Pomoc techniczna
+              <i className="fa-regular fa-circle-question mr-2"></i> Pomoc
+              techniczna
             </button>
           </div>
 
@@ -236,4 +486,3 @@ const Chatbot = () => {
 };
 
 export default Chatbot;
-

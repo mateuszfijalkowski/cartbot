@@ -1,22 +1,29 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-const Checkout = ({ cart }) => {
+const Checkout = ({ cart, setCart }) => { // Dodano `setCart` do props
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [address, setAddress] = useState('');
-    const navigate = useNavigate();  // Hook do nawigacji
+    const [paymentMethod, setPaymentMethod] = useState(''); // Wybrana metoda płatności
+    const navigate = useNavigate(); // Hook do nawigacji
 
     const handleSubmit = async (e) => {
         e.preventDefault();
 
+        if (!paymentMethod) {
+            alert('Proszę wybrać metodę płatności.');
+            return;
+        }
+
         // Przygotowujemy dane zamówienia
         const orderData = {
-            userId: 1, // Zakładając, że użytkownik ma ID 1 (możesz to pobrać z kontekstu użytkownika)
+            userId: 1, // Zakładamy, że użytkownik ma ID 1
             cart: cart,
             name: name,
             email: email,
-            address: address
+            address: address,
+            paymentMethod: paymentMethod, // Dodajemy metodę płatności
         };
 
         try {
@@ -30,9 +37,12 @@ const Checkout = ({ cart }) => {
 
             const data = await response.json();
             if (response.ok) {
-                alert(data.message); // Powiadomienie o pomyślnym złożeniu zamówienia
-                // Po złożeniu zamówienia przekierowujemy użytkownika na stronę z potwierdzeniem
-                navigate('/order-confirmation');
+                // Reset koszyka
+                setCart([]);
+                localStorage.removeItem('cart'); // Usuwamy koszyk z localStorage
+
+                alert(data.message); // Powiadomienie o złożeniu zamówienia
+                navigate('/order-confirmation'); // Przekierowanie na stronę potwierdzenia zamówienia
             } else {
                 alert(`Błąd: ${data.message}`);
             }
@@ -46,7 +56,8 @@ const Checkout = ({ cart }) => {
             <h2 className="text-white text-3xl font-bold mb-6">Podsumowanie zamówienia</h2>
             <div>
                 <h3 className="text-white text-2xl mb-4">
-                <i className="fas fa-shopping-cart mr-2"></i>Produkty w koszyku:</h3>
+                    <i className="fas fa-shopping-cart mr-2"></i>Produkty w koszyku:
+                </h3>
                 {cart.map((product) => (
                     <div key={product.id} className="text-white mb-2">
                         <p>&#8594; {product.name} - {product.price} zł (Ilość: {product.quantity})</p>
@@ -88,6 +99,22 @@ const Checkout = ({ cart }) => {
                             className="text-black w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-lime-500"
                             required
                         />
+                    </label>
+                </div>
+                <div className="mb-4">
+                    <label className="text-white block text-lg font-medium mb-2">
+                        Wybierz metodę płatności
+                        <select
+                            value={paymentMethod}
+                            onChange={(e) => setPaymentMethod(e.target.value)}
+                            className="text-black w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-lime-500"
+                            required
+                        >
+                            <option value="">-- Wybierz --</option>
+                            <option value="karta">Płatność kartą</option>
+                            <option value="przelew">Przelew bankowy</option>
+                            <option value="pobranie">Płatność przy odbiorze</option>
+                        </select>
                     </label>
                 </div>
                 <button

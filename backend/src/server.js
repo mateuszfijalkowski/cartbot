@@ -129,55 +129,56 @@ app.post('/login', (req, res) => {
     });
   });
 
-// Endpoint do składania zamówienia z uwzględnieniem emaila użytkownika
-app.post('/checkout', (req, res) => {
-  const { email, cart } = req.body; // Zamiast userId, teraz używamy email
-  if (!email || cart.length === 0) {
-    return res
-      .status(400)
-      .json({ message: 'Koszyk jest pusty lub brak użytkownika.' });
-  }
+  app.post('/checkout', (req, res) => {
+    const { email, cart, paymentMethod } = req.body; // Dodano paymentMethod
 
-  // Obliczanie łącznej ceny zamówienia
-  const totalPrice = cart.reduce(
-    (total, item) => total + item.price * item.quantity,
-    0
-  );
+    if (!email || cart.length === 0 || !paymentMethod) {
+        return res
+            .status(400)
+            .json({ message: 'Koszyk jest pusty, brak użytkownika lub brak metody płatności.' });
+    }
 
-  // Rozpoczynamy transakcję, aby dodać zamówienie i jego elementy
-  db.serialize(() => {
-    // Dodajemy zamówienie do tabeli `orders` (używając user_email zamiast user_id)
-    db.run(
-      'INSERT INTO orders (user_email, total_price) VALUES (?, ?)',
-      [email, totalPrice],
-      function (err) {
-        if (err) {
-          return res.status(500).json({ message: err.message });
-        }
-
-        const orderId = this.lastID; // ID zamówienia, które właśnie zostało dodane
-
-        // Teraz dodajemy przedmioty zamówienia do tabeli `order_items`
-        const stmt = db.prepare(
-          'INSERT INTO order_items (order_id, product_id, quantity, price) VALUES (?, ?, ?, ?)'
-        );
-        cart.forEach((item) => {
-          stmt.run(orderId, item.id, item.quantity, item.price);
-        });
-
-        stmt.finalize((err) => {
-          if (err) {
-            return res.status(500).json({ message: err.message });
-          }
-
-          res
-            .status(200)
-            .json({ message: 'Zamówienie zostało złożone pomyślnie!' });
-        });
-      }
+    // Obliczanie łącznej ceny zamówienia
+    const totalPrice = cart.reduce(
+        (total, item) => total + item.price * item.quantity,
+        0
     );
-  });
+
+    // Rozpoczynamy transakcję, aby dodać zamówienie i jego elementy
+    db.serialize(() => {
+        // Dodajemy zamówienie do tabeli `orders` (używając user_email zamiast user_id)
+        db.run(
+            'INSERT INTO orders (user_email, total_price, payment_method) VALUES (?, ?, ?)',
+            [email, totalPrice, paymentMethod],
+            function (err) {
+                if (err) {
+                    return res.status(500).json({ message: err.message });
+                }
+
+                const orderId = this.lastID; // ID zamówienia, które właśnie zostało dodane
+
+                // Teraz dodajemy przedmioty zamówienia do tabeli `order_items`
+                const stmt = db.prepare(
+                    'INSERT INTO order_items (order_id, product_id, quantity, price) VALUES (?, ?, ?, ?)'
+                );
+                cart.forEach((item) => {
+                    stmt.run(orderId, item.id, item.quantity, item.price);
+                });
+
+                stmt.finalize((err) => {
+                    if (err) {
+                        return res.status(500).json({ message: err.message });
+                    }
+
+                    res
+                        .status(200)
+                        .json({ message: 'Zamówienie zostało złożone pomyślnie!' });
+                });
+            }
+        );
+    });
 });
+
 
 // Endpoint zwracający produkty
 app.get('/products', (req, res) => {
