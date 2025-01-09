@@ -2,17 +2,26 @@ import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import FilterSidebar from "./FilterSidebar"; // Komponent do filtrowania
 import { useLocation } from "react-router-dom";
+import CategoryMenu from "./CategoryMenu";
 
 const Products = ({ handleAddToCart, handleToggleFavorite, favorites }) => {
   const [products, setProducts] = useState([]);
   const [filteredProducts, setFilteredProducts] = useState([]);
+  const categories = [
+    "smartphone",
+    "laptop",
+    "tablet",
+    "sluchawki",
+    "akcesoria",
+    "smartwatch",
+  ];
   const [filters, setFilters] = useState({
     priceMin: 0,
     priceMax: 10000,
     brand: "",
   });
   const [searchQuery, setSearchQuery] = useState("");
-  const location = useLocation(); // Do obsługi query parameters
+  const location = useLocation();
 
   useEffect(() => {
     fetch("http://localhost:5000/products")
@@ -99,6 +108,8 @@ const Products = ({ handleAddToCart, handleToggleFavorite, favorites }) => {
   return (
     <div className="flex">
       <div className="w-1/4 p-4">
+        {/* Przycisk Kategorie */}
+        <CategoryMenu categories={categories} />
         {/* Sidebar z filtrami */}
         <FilterSidebar applyFilters={applyFilters} />
       </div>
@@ -132,14 +143,13 @@ const Products = ({ handleAddToCart, handleToggleFavorite, favorites }) => {
                 {category.charAt(0).toUpperCase() + category.slice(1)}
               </h2>
               <div className="grid grid-cols-3 gap-4">
-                {/* Wyświetlanie przefiltrowanych produktów w poszczególnych kategoriach */}
                 {groupedProducts[category].map((product) => (
                   <div
                     key={product.id}
                     className="w-96 bg-white p-4 border rounded-lg shadow-md transform transition-transform hover:scale-105 duration-300 w-full flex flex-col justify-between"
                   >
                     <img
-                      src={`http://localhost:3000/images/${product.image}`} // Dynamiczny link do obrazu
+                      src={`http://localhost:3000/images/${product.image}`}
                       alt={product.name}
                       className="w-full h-80 object-contain rounded-lg"
                     />

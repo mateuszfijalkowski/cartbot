@@ -35,7 +35,7 @@ const FilterSidebar = ({ applyFilters }) => {
 
   return (
     <div className="bg-zinc-800 text-white p-4 rounded-md w-full mt-36">
-      <h3 className="text-xl font-bold mb-4">Filtry</h3>
+      <h3 className="text-xl font-bold mb-4"><i class="fa-solid fa-filter mr-2"></i>Filtry</h3>
 
       {/* Cena minimalna */}
       <div className="mb-4">

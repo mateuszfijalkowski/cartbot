@@ -9,7 +9,6 @@ const Chatbot = ({ cart }) => {
   const [products, setProducts] = useState([]); // Przechowywanie produktów
   const [activeInput, setActiveInput] = useState(null); // Do obsługi dynamicznego trybu
   const [isReminderSet, setIsReminderSet] = useState(false); // Flaga przypomnienia
-  const [hasNewItemAdded, setHasNewItemAdded] = useState(false); // Śledzenie, czy nowy produkt został dodany
 
   useEffect(() => {
     // Pobieranie produktów z backendu
@@ -53,11 +52,10 @@ const Chatbot = ({ cart }) => {
   // Ustawienie przypomnienia o złożeniu zamówienia
   useEffect(() => {
     if (cart && cart.length > 0 && !isReminderSet) {
-      // Ustaw timer dla przypomnienia
       const timer = setTimeout(() => {
         setIsReminderSet(true); // Flaga do uruchomienia pingu
         sendFinalizationSteps(); // Wyślij wiadomość z instrukcjami
-      }, 2 * 60 * 1000); // 5 sekund dla testów, później zmień na 2 * 60 * 1000 dla 2 minut
+      }, 10000); // 10 sekund dla testów, później zmienić na 2 * 60 * 1000 dla 2 minut
   
       return () => clearTimeout(timer); // Czyść timer przy zmianach
     }
@@ -66,7 +64,7 @@ const Chatbot = ({ cart }) => {
   const toggleChatbot = () => {
     setIsChatbotOpen(!isChatbotOpen);
     if (!isChatbotOpen) {
-      // Dodanie wiadomości powitalnej przy otwarciu
+      // Wiadomość powitalna przy otwarciu
       sendWelcomeMessage();
   
       // Jeśli flaga przypomnienia jest ustawiona, wysyłamy wiadomość od razu po otwarciu

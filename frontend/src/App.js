@@ -7,7 +7,7 @@ import {
   useNavigate,
 } from "react-router-dom";
 import Products from "./Products";
-import ProductsPage from "./ProductsPage"; // Import nowej strony
+import ProductsPage from "./ProductsPage";
 import Cart from "./Cart";
 import Checkout from "./Checkout";
 import Register from "./Register";
@@ -19,6 +19,8 @@ import OrderConfirmation from "./OrderConfirmation";
 import Contact from "./Contact";
 import "@fortawesome/fontawesome-free/css/all.min.css";
 import Chatbot from "./Chatbot";
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 function App() {
   const [user, setUser] = useState(null); // Zalogowany użytkownik
@@ -36,7 +38,7 @@ function App() {
   }, []);
 
   const handleAddToCart = (product) => {
-    setIsOrderPlaced(false); // Resetujemy, gdy użytkownik dodaje nowy produkt
+    setIsOrderPlaced(false); // reset, gdy użytkownik dodaje nowy produkt
     const existingProduct = cart.find((item) => item.id === product.id);
 
     if (existingProduct) {
@@ -51,13 +53,14 @@ function App() {
       localStorage.setItem("cart", JSON.stringify(updatedCart));
     }
 
-    setShowMessage(`${product.name} został dodany do koszyka!`);
+    setShowMessage(`${product.name} został dodany do koszyka!`); // Wyświetlamy powiadomienie
     setTimeout(() => {
       setShowMessage("");
-    }, 1500);
+    }, 1500); // Ukrywamy powiadomienie po 1,5 sekundy
   };
 
   const removeFromCart = (product) => {
+    // usuń z koszyka
     const updatedCart = cart
       .map((item) =>
         item.id === product.id ? { ...item, quantity: item.quantity - 1 } : item
@@ -70,19 +73,13 @@ function App() {
   const [isOrderPlaced, setIsOrderPlaced] = useState(false);
   <Chatbot cart={cart} isOrderPlaced={isOrderPlaced} />;
 
-  const login = (userData) => {
-    setUser(userData);
-    localStorage.setItem("user", JSON.stringify(userData));
-  };
-
-  const logout = () => {
-    setUser(null);
-    localStorage.removeItem("user");
-  };
-
   const handleToggleFavorite = (product) => {
     if (!user) {
-      alert("Musisz być zalogowany, aby dodać produkt do ulubionych!");
+      toast.error("Musisz być zalogowany, aby dodać produkt do ulubionych!", {
+        position: "top-center",
+        autoClose: 2000,
+        theme: "colored",
+      });
       return;
     }
 
@@ -92,10 +89,49 @@ function App() {
       );
 
       if (isAlreadyFavorite) {
+        toast.info(`${product.name} został usunięty z ulubionych.`, {
+          position: "top-center",
+          autoClose: 3000,
+          theme: "colored",
+        });
         return prevFavorites.filter((fav) => fav.id !== product.id);
       } else {
+        toast.success(`${product.name} dodano do ulubionych!`, {
+          position: "top-center",
+          autoClose: 3000,
+          theme: "colored",
+        });
         return [...prevFavorites, product];
       }
+    });
+  };
+
+  const login = (userData) => {
+    setUser(userData);
+    localStorage.setItem("user", JSON.stringify(userData));
+
+    // Wyświetlenie powiadomienia
+    toast.success(`Witaj ponownie, ${userData.name}!`, {
+      position: "top-center",
+      autoClose: 3000, // 3 sekundy
+      hideProgressBar: false,
+      closeOnClick: true,
+      pauseOnHover: true,
+      draggable: true,
+      theme: "colored",
+      onClose: () => {
+        console.log("Toast został zamknięty."); // Debug: Sprawdzanie zamknięcia toasta
+      },
+    });
+  };
+
+  const logout = () => {
+    setUser(null);
+    localStorage.removeItem("user");
+    toast.error("Wylogowano pomyślnie.", {
+      position: "top-center",
+      autoClose: 3000,
+      theme: "colored",
     });
   };
 
@@ -103,6 +139,19 @@ function App() {
     <UserProvider>
       <Router>
         <div className="App">
+          <ToastContainer
+            position="top-right"
+            autoClose={3000}
+            hideProgressBar={false}
+            newestOnTop={false}
+            closeOnClick
+            rtl={false}
+            pauseOnFocusLoss
+            draggable
+            pauseOnHover
+            theme="colored"
+          />
+
           <Header cart={cart} user={user} logout={logout} />
           {showMessage && (
             <div className="fixed inset-0 flex items-center justify-center bg-opacity-50 bg-gray-900 z-50">
@@ -139,7 +188,7 @@ function App() {
               element={
                 <Checkout
                   cart={cart}
-                  setCart={setCart} // Przekazujemy funkcję setCart do resetowania koszyka
+                  setCart={setCart} // przekazanie funkcji setCart do resetowania koszyka
                 />
               }
             />
@@ -185,7 +234,7 @@ const Header = ({ cart, user, logout }) => {
             to="/"
             className="bg-black text-white py-2 px-4 rounded-md hover:bg-lime-900"
           >
-            Produkty
+            Wszystkie produkty
           </Link>
           <Link
             to="/cart"

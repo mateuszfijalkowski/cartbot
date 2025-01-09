@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 const Login = ({ login }) => {
   const [formData, setFormData] = useState({
@@ -29,7 +31,6 @@ const Login = ({ login }) => {
         if (data.message === 'Zalogowano pomyślnie!') {
           login(data.user);  // Zapisujemy użytkownika w kontekście
           localStorage.setItem('user', JSON.stringify(data.user)); // Zapisujemy dane użytkownika w localStorage
-          alert('Zalogowano pomyślnie!');
           navigate('/'); // Przekierowanie na stronę główną po zalogowaniu
         } else {
           alert('Błąd logowania');
@@ -74,12 +75,27 @@ const Login = ({ login }) => {
             />
           </div>
           <div className="flex justify-center">
-            <button type="submit" className="w-full bg-lime-600 text-white py-2 rounded-lg hover:bg-lime-500 focus:outline-none focus:ring-2 focus:ring-lime-500">
+            <button
+              type="submit"
+              className="w-full bg-lime-600 text-white py-2 rounded-lg hover:bg-lime-500 focus:outline-none focus:ring-2 focus:ring-lime-500"
+            >
               Zaloguj
             </button>
           </div>
         </form>
+        <div className="text-center mt-6">
+          <p className="text-gray-600">
+            Nie masz konta?{' '}
+            <Link
+              to="/register"
+              className="text-lime-600 hover:underline"
+            >
+              Zarejestruj się
+            </Link>
+          </p>
+        </div>
       </div>
+      <ToastContainer />
     </div>
   );
 };
