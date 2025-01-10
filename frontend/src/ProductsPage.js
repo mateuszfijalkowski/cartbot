@@ -8,7 +8,7 @@ import CategoryMenu from "./CategoryMenu";
 const ProductsPage = ({ handleAddToCart }) => {
   const [products, setProducts] = useState([]);
   const [filteredProducts, setFilteredProducts] = useState([]);
-  const [filters, setFilters] = useState({
+  const [setFilters] = useState({
     priceMin: 0,
     priceMax: 10000,
     brand: '',

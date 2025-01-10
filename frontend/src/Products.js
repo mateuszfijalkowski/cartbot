@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import FilterSidebar from "./FilterSidebar"; // Komponent do filtrowania
 import { useLocation } from "react-router-dom";
 import CategoryMenu from "./CategoryMenu";
+import { useRef } from "react";
 
 const Products = ({ handleAddToCart, handleToggleFavorite, favorites }) => {
   const [products, setProducts] = useState([]);
@@ -15,7 +16,7 @@ const Products = ({ handleAddToCart, handleToggleFavorite, favorites }) => {
     "akcesoria",
     "smartwatch",
   ];
-  const [filters, setFilters] = useState({
+  const [, setFilters] = useState({
     priceMin: 0,
     priceMax: 10000,
     brand: "",
@@ -23,13 +24,23 @@ const Products = ({ handleAddToCart, handleToggleFavorite, favorites }) => {
   const [searchQuery, setSearchQuery] = useState("");
   const location = useLocation();
 
+  const productsRef = useRef([]);
+  
   useEffect(() => {
+    const filterByCategory = (category) => {
+      const filtered = productsRef.current.filter(
+        (product) => product.category.toLowerCase() === category.toLowerCase()
+      );
+      setFilteredProducts(filtered);
+    };
+  
     fetch("http://localhost:5000/products")
       .then((response) => response.json())
       .then((data) => {
+        productsRef.current = data; // Aktualizujemy wartość w ref
         setProducts(data);
         setFilteredProducts(data);
-
+  
         const queryParams = new URLSearchParams(location.search);
         const category = queryParams.get("category");
         if (category) {
@@ -37,17 +48,11 @@ const Products = ({ handleAddToCart, handleToggleFavorite, favorites }) => {
         }
       })
       .catch((error) => console.error("Błąd pobierania produktów:", error));
-  }, [location.search]);
-
-  const filterByCategory = (category) => {
-    const filtered = products.filter(
-      (product) => product.category.toLowerCase() === category.toLowerCase()
-    );
-    setFilteredProducts(filtered);
-  };
+  }, [location.search]); // Bez 'products' w zależnościach
+  
 
   const applyFilters = (newFilters) => {
-    setFilters(newFilters);
+    setFilters(newFilters); // Aktualizacja filtrów
 
     let filtered = [...products];
 
@@ -68,15 +73,6 @@ const Products = ({ handleAddToCart, handleToggleFavorite, favorites }) => {
     }
 
     setFilteredProducts(filtered);
-  };
-
-  const clearFilters = () => {
-    setFilters({
-      priceMin: 0,
-      priceMax: 10000,
-      brand: "",
-    });
-    setFilteredProducts(products);
   };
 
   const handleSearch = (e) => {

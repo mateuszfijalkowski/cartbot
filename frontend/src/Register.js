@@ -10,7 +10,6 @@ const Register = () => {
     email: '',
     password: '',
   });
-  const { login } = useUser();
   const navigate = useNavigate();
 
   const handleChange = (e) => {

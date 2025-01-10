@@ -109,20 +109,7 @@ function App() {
   const login = (userData) => {
     setUser(userData);
     localStorage.setItem("user", JSON.stringify(userData));
-
-    // Wyświetlenie powiadomienia
-    toast.success(`Witaj ponownie, ${userData.name}!`, {
-      position: "top-center",
-      autoClose: 3000, // 3 sekundy
-      hideProgressBar: false,
-      closeOnClick: true,
-      pauseOnHover: true,
-      draggable: true,
-      theme: "colored",
-      onClose: () => {
-        console.log("Toast został zamknięty."); // Debug: Sprawdzanie zamknięcia toasta
-      },
-    });
+    alert("Zalogowano pomyślnie!")
   };
 
   const logout = () => {
@@ -194,7 +181,13 @@ function App() {
             />
             <Route
               path="/profile"
-              element={<Profile user={user} favorites={favorites} />}
+              element={
+                <Profile
+                  user={user}
+                  favorites={favorites}
+                  handleToggleFavorite={handleToggleFavorite} // Przekazanie funkcji
+                />
+              }
             />
 
             <Route path="/register" element={<Register login={login} />} />

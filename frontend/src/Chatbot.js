@@ -134,7 +134,7 @@ const Chatbot = ({ cart }) => {
       );
 
       if (compareMatch) {
-        const [_, keyword1, keyword2, category] = compareMatch;
+        const [keyword1, keyword2, category] = compareMatch;
         const validCategories = [
           "laptop",
           "smartphone",
