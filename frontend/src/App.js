@@ -26,6 +26,9 @@ function App() {
   const [user, setUser] = useState(null); // Zalogowany użytkownik
   const [favorites, setFavorites] = useState([]); // Ulubione produkty
   const [showMessage, setShowMessage] = useState("");
+  const [chatMessages, setChatMessages] = useState([]);
+  const [isChatbotReminderActive, setIsChatbotReminderActive] = useState(false);
+  const [chatbotMessages, setChatbotMessages] = useState([]);
   const [cart, setCart] = useState(
     JSON.parse(localStorage.getItem("cart")) || []
   );
@@ -36,6 +39,17 @@ function App() {
       setUser(storedUser);
     }
   }, []);
+
+  useEffect(() => {
+    if (user) {
+      fetch(`http://localhost:5000/favorites?userId=${user.id}`)
+        .then((res) => res.json())
+        .then((data) => setFavorites(data.favorites || []))
+        .catch((err) =>
+          console.error("Błąd pobierania ulubionych produktów:", err)
+        );
+    }
+  }, [user]);
 
   const handleAddToCart = (product) => {
     setIsOrderPlaced(false); // reset, gdy użytkownik dodaje nowy produkt
@@ -82,34 +96,82 @@ function App() {
       });
       return;
     }
-
+  
     setFavorites((prevFavorites) => {
       const isAlreadyFavorite = prevFavorites.some(
         (fav) => fav.id === product.id
       );
-
-      if (isAlreadyFavorite) {
-        toast.info(`${product.name} został usunięty z ulubionych.`, {
-          position: "top-center",
-          autoClose: 3000,
-          theme: "colored",
-        });
-        return prevFavorites.filter((fav) => fav.id !== product.id);
-      } else {
-        toast.success(`${product.name} dodano do ulubionych!`, {
-          position: "top-center",
-          autoClose: 3000,
-          theme: "colored",
-        });
-        return [...prevFavorites, product];
-      }
+  
+      const updatedFavorites = isAlreadyFavorite
+        ? prevFavorites.filter((fav) => fav.id !== product.id)
+        : [...prevFavorites, product];
+  
+      fetch("http://localhost:5000/favorites", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId: user.id, favorites: updatedFavorites }),
+      })
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.message === "Ulubione produkty zapisane.") {
+            // Toast
+            toast.success(
+              isAlreadyFavorite
+                ? `${product.name} został usunięty z ulubionych.`
+                : `${product.name} dodano do ulubionych!`,
+              {
+                position: "top-center",
+                autoClose: 3000,
+                theme: "colored",
+              }
+            );
+  
+            // Powiadomienie do chatbota TYLKO przy dodaniu do ulubionych
+            if (!isAlreadyFavorite) {
+              setChatbotMessages((prevMessages) => [
+                ...prevMessages,
+                {
+                  text: `O! Widzę, że spodobał Ci się produkt: <a href="/product/${product.id}" target="_blank">${product.name}</a>. Sprawdź szczegóły!`,
+                  sender: "bot",
+                },
+              ]);
+  
+              // Aktywacja powiadomienia w chatbocie
+              setIsChatbotReminderActive(true); // Ustawia flagę dla "pingu"
+            }
+          }
+        })
+        .catch((err) =>
+          toast.error("Nie udało się zapisać ulubionych produktów.", {
+            position: "top-center",
+            autoClose: 3000,
+            theme: "colored",
+          })
+        );
+  
+      return updatedFavorites;
     });
+  };
+  
+  // Funkcja do wysyłania wiadomości do chatbota i aktywowania powiadomienia
+  const sendFavoriteToChatbot = (product) => {
+    setChatMessages((prevMessages) => [
+      ...prevMessages,
+      {
+        text: `O! Widzę, że spodobał Ci się produkt <strong>${product.name}</strong>. Możesz zobaczyć więcej szczegółów tutaj:`,
+        link: `/product/${product.id}`,
+        sender: "bot",
+      },
+    ]);
+
+    // Wywołanie powiadomienia na przycisku chatbota
+    setIsChatbotReminderActive(true);
   };
 
   const login = (userData) => {
     setUser(userData);
     localStorage.setItem("user", JSON.stringify(userData));
-    alert("Zalogowano pomyślnie!")
+    alert("Zalogowano pomyślnie!");
   };
 
   const logout = () => {
@@ -148,7 +210,15 @@ function App() {
               </div>
             </div>
           )}
-          <Chatbot cart={cart} setCart={setCart} />
+          <Chatbot
+            cart={cart}
+            favorites={favorites} // Przekazanie ulubionych
+            messages={chatMessages}
+            setMessages={setChatMessages}
+            isChatbotReminderActive={isChatbotReminderActive}
+            setIsChatbotReminderActive={setIsChatbotReminderActive}
+          />
+
           <Routes>
             <Route
               path="/"

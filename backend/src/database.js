@@ -6,6 +6,15 @@ const db = new sqlite3.Database('./store.db', (err) => {
   }
 })
 
+db.run('PRAGMA foreign_keys = ON;', (err) => {
+  if (err) {
+    console.error('Błąd podczas włączania kluczy obcych:', err.message);
+  } else {
+    console.log('Klucze obce włączone');
+  }
+});
+
+
 db.serialize(() => {
   // Tworzymy tabelę produktów, jeśli jeszcze jej nie ma
   db.run(`
@@ -58,6 +67,17 @@ db.run(`
       FOREIGN KEY (product_id) REFERENCES products(id)
     )
   `)
+
+// Tworzymy tabelę product_accessories, jeśli jeszcze nie istnieje
+db.run(`
+  CREATE TABLE IF NOT EXISTS product_accessories (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    product_id INTEGER NOT NULL,
+    accessory_id INTEGER NOT NULL,
+    FOREIGN KEY (product_id) REFERENCES products(id),
+    FOREIGN KEY (accessory_id) REFERENCES products(id)
+  )
+`);
 
 // Funkcja do dodawania produktów
 const addProduct = (
@@ -423,6 +443,63 @@ addProduct(
   'smartwatch',
   'garmin',
 );
+
+addProduct(
+  'Etui na laptopa TECH-PROTECT Neopren 15-16 cali Czarny', // Nazwa produktu
+  47.99, // Cena produktu
+  'Etui ochronne na laptopa z materiału wodoodpornego, kompatybilne z laptopami 15-16 cali', // Opis produktu
+  'etui_tech_protect.jpg', // Ścieżka obrazu produktu
+  {
+    Typ: 'Etui ochronne',
+    'Materiał': 'Neopren',
+    'Kompatybilność': 'Laptopy 15-16 cali',
+    'Materiał wodoodporny': 'Tak',
+    Kolor: 'Czarny'
+  }, // Szczegółowy opis w formacie JSON
+  'akcesoria', // Kategoria produktu
+  'TECH-PROTECT' // Marka produktu
+);
+
+
+const addAccessoryRelation = (productName, accessoryName) => {
+  const query = `
+    INSERT INTO product_accessories (product_id, accessory_id)
+    SELECT p1.id, p2.id
+    FROM products AS p1, products AS p2
+    WHERE p1.name = ? AND p2.name = ?
+  `;
+
+  db.run(query, [productName, accessoryName], function (err) {
+    if (err) {
+      console.error(
+        `Błąd podczas przypisywania akcesorium "${accessoryName}" do produktu "${productName}":`,
+        err.message
+      );
+    } else {
+      console.log(
+        `Pomyślnie przypisano akcesorium "${accessoryName}" do produktu "${productName}".`
+      );
+    }
+  });
+};
+
+// Przypisujemy etui do wszystkich laptopów
+addAccessoryRelation(
+  'Laptop APPLE MacBook Air 2024\n13.6" Retina M3 16GB RAM 256GB SSD macOS Północ',
+  'Etui na laptopa TECH-PROTECT Neopren 15-16 cali Czarny'
+);
+
+addAccessoryRelation(
+  'Laptop ASUS VivoBook 15\nA1504ZA-BQ735W 15.6" IPS i5-1235U 16GB RAM 512GB SSD Windows 11 Home',
+  'Etui na laptopa TECH-PROTECT Neopren 15-16 cali Czarny'
+);
+
+addAccessoryRelation(
+  'Laptop ASUS TUF Gaming F15\nFX507VJ-LP075 15.6" IPS 144Hz i7-13620H 16GB RAM 1TB SSD GeForce RTX4070 DLSS 3',
+  'Etui na laptopa TECH-PROTECT Neopren 15-16 cali Czarny'
+);
+
+
 
 const updateProductCategory = (productName, category) => {
   db.run(

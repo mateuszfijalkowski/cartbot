@@ -204,6 +204,90 @@ app.get('/products/:id', (req, res) => {
   });
 });
 
+// Endpoint do aktualizacji ulubionych produktów
+app.post('/favorites', (req, res) => {
+  const { userId, favorites } = req.body;
+
+  if (!userId || !Array.isArray(favorites)) {
+    return res.status(400).json({ message: 'Nieprawidłowe dane.' });
+  }
+
+  db.run(
+    'UPDATE users SET favorites = ? WHERE id = ?',
+    [JSON.stringify(favorites), userId],
+    function (err) {
+      if (err) {
+        console.error('Błąd zapisu ulubionych produktów:', err);
+        return res.status(500).json({ message: 'Błąd serwera.' });
+      }
+      res.status(200).json({ message: 'Ulubione produkty zapisane.' });
+    }
+  );
+});
+
+// Endpoint do pobierania ulubionych produktów
+app.get('/favorites', (req, res) => {
+  const { userId } = req.query;
+
+  if (!userId) {
+    return res.status(400).json({ message: 'Brak ID użytkownika.' });
+  }
+
+  db.get('SELECT favorites FROM users WHERE id = ?', [userId], (err, row) => {
+    if (err) {
+      console.error('Błąd pobierania ulubionych produktów:', err);
+      return res.status(500).json({ message: 'Błąd serwera.' });
+    }
+
+    if (!row || !row.favorites) {
+      return res.status(404).json({ message: 'Brak ulubionych produktów.' });
+    }
+
+    res.status(200).json({ favorites: JSON.parse(row.favorites) });
+  });
+});
+
+// Sprawdzenie, czy tabela `users` zawiera kolumnę `favorites`
+db.all("PRAGMA table_info(users);", (err, columns) => {
+  if (err) {
+    console.error("Błąd przy sprawdzaniu kolumny:", err);
+    return;
+  }
+
+  const columnExists = Array.isArray(columns) && columns.some((column) => column.name === "favorites");
+
+  if (!columnExists) {
+    db.run('ALTER TABLE users ADD COLUMN favorites TEXT DEFAULT \'[]\';', (err) => {
+      if (err) {
+        console.error("Błąd podczas dodawania kolumny:", err);
+      } else {
+        console.log("Kolumna 'favorites' została pomyślnie dodana.");
+      }
+    });
+  }
+});
+
+app.get("/products/:id/accessories", (req, res) => {
+  const productId = req.params.id;
+
+  const query = `
+    SELECT p2.id, p2.name, p2.price, p2.description, p2.image
+    FROM product_accessories AS pa
+    JOIN products AS p1 ON pa.product_id = p1.id
+    JOIN products AS p2 ON pa.accessory_id = p2.id
+    WHERE p1.id = ?
+  `;
+
+  db.all(query, [productId], (err, rows) => {
+    if (err) {
+      console.error("Błąd podczas pobierania akcesoriów:", err.message);
+      res.status(500).json([]);
+    } else {
+      res.json(rows);
+    }
+  });
+});
+
 // Uruchomienie serwera
 app.listen(PORT, () => {
   console.log(`Server is running on http://localhost:${PORT}`);
