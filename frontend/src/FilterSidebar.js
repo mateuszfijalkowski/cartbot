@@ -34,7 +34,7 @@ const FilterSidebar = ({ applyFilters }) => {
   };
 
   return (
-    <div className="bg-zinc-800 text-white p-4 rounded-md w-full mt-36">
+    <div className="bg-zinc-800 text-white p-4 rounded-md w-full relative z-10 mt-36">
       <h3 className="text-xl font-bold mb-4"><i class="fa-solid fa-filter mr-2"></i>Filtry</h3>
 
       {/* Cena minimalna */}
@@ -82,6 +82,7 @@ const FilterSidebar = ({ applyFilters }) => {
           <option value="asus">Asus</option>
           <option value="xiaomi">Xiaomi</option>
           <option value="garmin">Garmin</option>
+          <option value="TECH-PROTECT">TECH-PROTECT</option>
         </select>
       </div>
 

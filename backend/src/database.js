@@ -460,28 +460,140 @@ addProduct(
   'TECH-PROTECT' // Marka produktu
 );
 
+addProduct(
+  'Kabel USB-C - USB-C SAMSUNG 1.5 m Czarny',
+  34.99, // Cena promocyjna
+  'Kabel USB-C do USB-C o długości 1.5 m, kompatybilny z urządzeniami Samsung, szybkie ładowanie i przesył danych.',
+  'samsung_usb_c_cable.jpg', // Nazwa pliku obrazu
+  {
+    Typ: 'USB-C - USB-C',
+    'Długość [m]': '1.5',
+    'Wyświetlacz LCD': 'Nie',
+    'Kabel kątowy': 'Nie',
+    'Kabel magnetyczny': 'Nie',
+    Funkcje: ['Szybkie ładowanie', 'Ładowanie i przesył danych'], // Dodatkowe informacje
+  },
+  'akcesoria', // Kategoria produktu
+  'samsung', // Marka produktu
+);
 
-const addAccessoryRelation = (productName, accessoryName) => {
-  const query = `
+addProduct(
+  'Rysik TECH-PROTECT Active Stylus Pen Biały',
+  129.99,
+  'Uniwersalny rysik z ładowaniem Micro USB. Kompatybilny z urządzeniami iOS i Android.',
+  'tech_protect_stylus.jpg',
+  {
+    Rodzaj: 'Rysik',
+    Kompatybilność: 'Uniwersalny',
+    'Ładowanie magnetyczne': 'Nie',
+    'Sposób ładowania': 'Micro USB',
+    Kolor: 'Biały',
+  },
+  'akcesoria',
+  'TECH-PROTECT',
+);
+
+addProduct(
+  'Etui na iPad TECH-PROTECT Clever Case Pen Czarny',
+  99.99,
+  'Etui z klapką, dedykowane do iPad (10. generacji), wykonane z tworzywa sztucznego.',
+  'tech_protect_ipad_case.jpg',
+  {
+    Rodzaj: 'Etui z klapką',
+    Materiał: 'Tworzywo sztuczne',
+    'Marka tabletu': 'Apple',
+    'Model tabletu': 'iPad (10. generacji)',
+    Kolor: 'Czarny',
+  },
+  'akcesoria',
+  'TECH-PROTECT',
+);
+
+addProduct(
+  'Etui na Galaxy Tab A9+ Plus 11" TECH-PROTECT SmartCase Czarny',
+  59.99,
+  'Etui z klapką, dedykowane do Galaxy Tab A9+, wykonane z tworzywa sztucznego.',
+  'tech_protect_galaxy_tab_a9_case.jpg',
+  {
+    Rodzaj: 'Etui z klapką',
+    Materiał: 'Tworzywo sztuczne',
+    'Marka tabletu': 'Samsung',
+    'Model tabletu': 'Galaxy Tab A9+',
+    Kolor: 'Czarny',
+  },
+  'akcesoria',
+  'TECH-PROTECT',
+);
+
+addProduct(
+  'Etui na Xiaomi Redmi Pad SE 11.0 TECH-PROTECT SC Pen Czarny',
+  69.99,
+  'Etui z klapką dedykowane do Redmi Pad SE 11 cali, wykonane z tworzywa sztucznego.',
+  'tech_protect_redmi_pad_se_case.jpg',
+  {
+    Rodzaj: 'Etui z klapką',
+    Materiał: 'Tworzywo sztuczne',
+    'Marka tabletu': 'Xiaomi',
+    'Model tabletu': 'Redmi Pad SE 11 cali',
+    Kolor: 'Czarny',
+  },
+  'akcesoria',
+  'TECH-PROTECT',
+);
+
+
+
+const addAccessoryRelation = (productId, accessoryId) => {
+  const checkQuery = `
+    SELECT * FROM product_accessories
+    WHERE product_id = ? AND accessory_id = ?
+  `;
+  const insertQuery = `
     INSERT INTO product_accessories (product_id, accessory_id)
-    SELECT p1.id, p2.id
-    FROM products AS p1, products AS p2
-    WHERE p1.name = ? AND p2.name = ?
+    VALUES (?, ?)
   `;
 
-  db.run(query, [productName, accessoryName], function (err) {
+  db.get(checkQuery, [productId, accessoryId], (err, row) => {
     if (err) {
       console.error(
-        `Błąd podczas przypisywania akcesorium "${accessoryName}" do produktu "${productName}":`,
+        `Błąd podczas sprawdzania relacji między produktem ${productId} a akcesorium ${accessoryId}:`,
         err.message
       );
+      return;
+    }
+
+    if (!row) {
+      db.run(insertQuery, [productId, accessoryId], function (err) {
+        if (err) {
+          console.error(
+            `Błąd podczas przypisywania akcesorium ${accessoryId} do produktu ${productId}:`,
+            err.message
+          );
+        } else {
+          console.log(
+            `Pomyślnie przypisano akcesorium ${accessoryId} do produktu ${productId}.`
+          );
+        }
+      });
     } else {
       console.log(
-        `Pomyślnie przypisano akcesorium "${accessoryName}" do produktu "${productName}".`
+        `Relacja między produktem ${productId} a akcesorium ${accessoryId} już istnieje.`
       );
     }
   });
 };
+
+// Przypisanie akcesorium o ID 163 do produktu o ID 146
+addAccessoryRelation(146, 163);
+addAccessoryRelation(147, 165);
+addAccessoryRelation(146, 157);
+addAccessoryRelation(147, 169);
+addAccessoryRelation(154, 172);
+addAccessoryRelation(149, 171);
+addAccessoryRelation(166, 173);
+addAccessoryRelation(149, 170);
+addAccessoryRelation(166, 170);
+addAccessoryRelation(154, 170);
 
 // Przypisujemy etui do wszystkich laptopów
 addAccessoryRelation(

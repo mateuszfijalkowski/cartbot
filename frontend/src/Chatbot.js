@@ -21,30 +21,30 @@ const Chatbot = ({ cart, favorites }) => {
   useEffect(() => {
     if (favorites && favorites.length > 0) {
       const latestFavorite = favorites[favorites.length - 1];
-  
+
       // Sprawdź, czy wiadomość o tym produkcie już istnieje
       const isAlreadyAdded = messages.some(
         (message) =>
           message.sender === "bot" && message.text.includes(latestFavorite.name)
       );
-  
+
       if (!isAlreadyAdded) {
         const message = {
-          text: `Ooo! 😍 Widzę, że spodobał Ci się <strong>${latestFavorite.name}</strong>. Sprawdź szczegóły tego produktu tutaj:`,
+          text: `😍 Ooo! Widzę, że spodobał Ci się <strong>${latestFavorite.name}</strong>. Sprawdź szczegóły tego produktu tutaj:`,
           link: `/product/${latestFavorite.id}`,
           sender: "bot",
           id: `favorite-${latestFavorite.id}`, // Dodaj unikalne ID do wiadomości
         };
-  
+
         setMessages((prevMessages) => [...prevMessages, message]);
-  
+
         if (!isChatbotOpen) {
           setIsFavoriteReminderSet(true); // Flaga do pokazania "ping"
         }
       }
     }
   }, [favorites, isChatbotOpen, messages]);
-  
+
   // Dodaj useEffect, który usunie wiadomość po otwarciu chatbota
   useEffect(() => {
     if (isChatbotOpen) {
@@ -60,16 +60,15 @@ const Chatbot = ({ cart, favorites }) => {
       setIsFavoriteReminderSet(false); // Resetuj ping
     }
   }, [isChatbotOpen]);
-  
 
   // Funkcja obsługująca wiadomość powitalną
   const sendWelcomeMessage = () => {
     const welcomeMessage = {
-      text: "Cześć! Jak mogę Ci pomóc? 😄",
+      text: "Cześć! Jak mogę Ci pomóc? 😄 ",
       sender: "bot",
     };
     const instructionsMessage = {
-      text: `🔽 Skorzystaj z komend, które wspomogą Cię podczas dokonywania zakupów:<br />
+      text: `🔽 Skorzystaj z komend, które wspomogą Cię podczas dokonywania zakupów 👍<br />
       - <b>Szukam [produkt] </b> (np. Szukam laptop)<br />
       - <b>Porównaj [marka] i [marka] w kategorii [produkt] </b> (np. Porównaj Samsung i Apple w kategorii smartphone) <br /> <br />
       <b> Lub użyj gotowych przycisków poniżej. </b>`,
@@ -78,113 +77,100 @@ const Chatbot = ({ cart, favorites }) => {
     setMessages([welcomeMessage, instructionsMessage]);
   };
 
- // Funkcja wysyłająca wiadomość z instrukcjami finalizacji zamówienia
- const sendFinalizationSteps = () => {
-  const finalizationMessage = {
-    text: `
-      <p>Hej! 👋 W Twoim koszyku są produkty 🛒 <br> Do finalizacji zamówienia zostały Ci tylko <strong>3 kroki</strong>:</p>
+  // Funkcja wysyłająca wiadomość z instrukcjami finalizacji zamówienia
+  const sendFinalizationSteps = () => {
+    const finalizationMessage = {
+      text: `
+      <p> 👋 Hej! W Twoim koszyku są produkty 🛒 <br> Do finalizacji zamówienia zostały Ci tylko <strong>3 kroki</strong>:</p>
       <ul>
         <li>1️⃣ Przejdź do koszyka i kliknij "Przejdź do kasy".</li>
         <li>2️⃣ Wypełnij dane kontaktowe i wybierz metodę płatności.</li>
         <li>3️⃣ Zatwierdź zamówienie!</li>
       </ul>
     `,
-    sender: "bot",
+      sender: "bot",
+    };
+    setMessages((prevMessages) => [...prevMessages, finalizationMessage]);
   };
 
-  const isAlreadySent = messages.some(
-    (msg) =>
-      msg.sender === "bot" &&
-      msg.text.includes(
-        "Do finalizacji zamówienia zostały Ci tylko <strong>3 kroki</strong>"
-      )
-  );
+  // Ustawienie przypomnienia o złożeniu zamówienia
+  useEffect(() => {
+    if (cart && cart.length > 0 && !isReminderSet) {
+      const timer = setTimeout(() => {
+        setIsReminderSet(true); // Flaga do uruchomienia pingu
+        sendFinalizationSteps(); // Wyślij wiadomość z instrukcjami
+      }, 2 * 60 * 1000); // 5 sekund dla testów, później zmienić na 2 * 60 * 1000 dla 2 minut
 
-  if (!isAlreadySent) {
-    setMessages((prevMessages) => [...prevMessages, finalizationMessage]);
-  }
-};
+      return () => clearTimeout(timer); // Czyść timer przy zmianach
+    }
+  }, [cart, isReminderSet]);
 
-
-// Ustawienie przypomnienia o złożeniu zamówienia
-useEffect(() => {
-  if (cart && cart.length > 0) {
-    // Wyślij wiadomość tylko raz, jeśli koszyk nie jest pusty
-    sendFinalizationSteps();
-  } else {
-    // Usuń wiadomość, jeśli koszyk jest pusty
-    setMessages((prevMessages) =>
-      prevMessages.filter(
-        (msg) =>
-          !(
-            msg.sender === "bot" &&
-            msg.text.includes(
-              "Do finalizacji zamówienia zostały Ci tylko <strong>3 kroki</strong>"
-            )
-          )
-      )
-    );
-  }
-}, [cart]);
-
-// Propozycja akcesorium dla produktu
-useEffect(() => {
-  if (cart && cart.length > 0) {
-    const productIdsInCart = cart.map((product) => product.id); // Pobierz ID produktów w koszyku
-
-    productIdsInCart.forEach((productId) => {
-      fetch(`http://localhost:5000/products/${productId}/accessories`)
-        .then((response) => response.json())
-        .then((accessories) => {
-          if (accessories.length > 0) {
-            // Znajdź produkt w koszyku
-            const productInCart = cart.find((p) => p.id === productId);
-
-            // Unikalne ID wiadomości dla danego produktu i akcesoriów
-            const messageId = `accessory-${productId}`;
-
-            // Sprawdzanie, czy wiadomość już istnieje
-            const isAlreadyAdded = messages.some(
-              (msg) => msg.id === messageId
-            );
-
-            if (!isAlreadyAdded) {
-              const accessoryNames = accessories
-                .map((accessory) => `<strong>${accessory.name}</strong>`)
-                .join(", ");
-
-              const message = {
-                text: `Hej! 😍 Do produktu <strong>${productInCart.name}</strong>, który znajduje się w Twoim koszyku, polecamy kompatybilne akcesoria: ${accessoryNames}.`,
-                link: `/product/${accessories[0].id}`, // Link do pierwszego akcesorium
-                sender: "bot",
-                id: messageId, // Unikalne ID wiadomości
-              };
-
-              // Dodaj wiadomość do chatbota
-              setMessages((prevMessages) => [...prevMessages, message]);
-
-              // Ustaw wskaźnik (ping) na przycisku, jeśli chatbot jest zamknięty
-              if (!isChatbotOpen) {
-                setIsReminderSet(true); // Flaga do pokazania "ping" na przycisku
+  // Propozycja akcesorium dla produktu
+  useEffect(() => {
+    const sentMessages = new Set(); // Lokalny zestaw przechowujący wysłane wiadomości.
+  
+    if (cart && cart.length > 0) {
+      const productIdsInCart = cart.map((product) => product.id);
+  
+      productIdsInCart.forEach((productId) => {
+        fetch(`http://localhost:5000/products/${productId}/accessories`)
+          .then((response) => response.json())
+          .then((accessories) => {
+            if (accessories.length > 0) {
+              const productInCart = cart.find((p) => p.id === productId);
+  
+              const messageId = `accessory-${productId}`;
+  
+              // Sprawdzaj w lokalnym zestawie
+              if (!sentMessages.has(messageId)) {
+                sentMessages.add(messageId); // Oznacz wiadomość jako wysłaną
+  
+                // Generowanie listy linków do akcesoriów
+                const accessoryLinks = accessories
+                  .map(
+                    (accessory) =>
+                      `<a href="/product/${accessory.id}" target="_blank" class="text-lime-600 underline">${accessory.name}</a>`
+                  )
+                  .join(", ");
+  
+                const message = {
+                  text: `🧐 Znaleźliśmy idealnie pasujące akcesoria do produktu <strong>${productInCart.name}</strong>, który dodałeś do swojego koszyka. 🛒 <br> Przyjrzyj się tym produktom klikając w poniższe linki 😁. <br> ${accessoryLinks}.`,
+                  sender: "bot",
+                  id: messageId,
+                };
+  
+                setMessages((prevMessages) => [...prevMessages, message]);
+  
+                if (!isChatbotOpen) {
+                  setIsReminderSet(true);
+                }
               }
             }
-          }
-        })
-        .catch((error) => console.error("Błąd pobierania akcesoriów:", error));
-    });
-  }
-}, [cart, messages, isChatbotOpen]);
+          })
+          .catch((error) =>
+            console.error("Błąd pobierania akcesoriów:", error)
+          );
+      });
+    }
+  }, [cart, isChatbotOpen]);
+  
+  
+  
 
+  // Funkcja otwierania/zamykania chatbota
+  const toggleChatbot = () => {
+    setIsChatbotOpen(!isChatbotOpen);
+    if (!isChatbotOpen) {
+      // Wiadomość powitalna przy otwarciu
+      sendWelcomeMessage();
 
-
-// Funkcja otwierania/zamykania chatbota
-const toggleChatbot = () => {
-  setIsChatbotOpen(!isChatbotOpen);
-  if (!isChatbotOpen) {
-    // Wiadomość powitalna przy otwarciu
-    sendWelcomeMessage();
-  }
-};
+      // Jeśli flaga przypomnienia jest ustawiona, wysyłamy wiadomość od razu po otwarciu
+      if (isReminderSet) {
+        sendFinalizationSteps();
+        setIsReminderSet(false); // Resetujemy flagę przypomnienia
+      }
+    }
+  };
 
   const handleRecommendations = (category) => {
     const filteredProducts = products.filter(
@@ -199,7 +185,7 @@ const toggleChatbot = () => {
         )
         .join("<br />");
 
-      const viewAllLink = `<br /><br /><a href="/products?category=${category}" target="_self" class="text-lime-500 underline">Zobacz wszystkie produkty w kategorii ${category}</a>`;
+      const viewAllLink = `<br /><br /><a href="/products?category=${category}" target="_self" class="text-lime-500 underline"> ⏩ Zobacz wszystkie produkty w kategorii ${category}</a>`;
 
       const headerText = `<p class="text-black font-bold mb-2">Poniżej znajdziesz wszystkie produkty w ofercie sklepu w wybranej kategorii 😀</p>`;
 
@@ -209,7 +195,6 @@ const toggleChatbot = () => {
     }
   };
 
-
   const handleSendMessage = () => {
     if (userMessage.trim() !== "") {
       const newMessage = { text: userMessage, sender: "user" };
@@ -217,7 +202,7 @@ const toggleChatbot = () => {
 
       let botResponse = "";
       switch (true) {
-        case userMessage.toLowerCase().includes("telefon"):
+        case userMessage.toLowerCase().includes("smartphone"):
           botResponse = handleRecommendations("smartphone");
           break;
         case userMessage.toLowerCase().includes("laptop"):
@@ -247,12 +232,11 @@ const toggleChatbot = () => {
       if (compareMatch) {
         const [, keyword1, keyword2, category] = compareMatch; // Destrukturyzacja z dopasowania
         const validCategories = [
-          "laptop",
           "smartphone",
+          "laptop",
           "tablet",
-          "smartwatch",
           "sluchawki",
-          "akcesoria",
+          "smartwatch",
         ];
 
         if (!validCategories.includes(category.toLowerCase())) {
@@ -487,7 +471,7 @@ const toggleChatbot = () => {
       </button>
 
       {isChatbotOpen && (
-        <div className="chatbot-container fixed bottom-16 left-5 w-[625px] max-h-[700px] p-4 bg-zinc-800 rounded-lg shadow-lg z-50 mb-8">
+        <div className="chatbot-container fixed bottom-16 left-5 p-4 rounded-lg shadow-lg z-50 mb-8">
           <div className="chatbot-header flex justify-between items-center">
             <h3 className="text-white">Chatbot</h3>
             <button className="text-white" onClick={toggleChatbot}>
@@ -495,7 +479,7 @@ const toggleChatbot = () => {
             </button>
           </div>
 
-          <div className="chatbot-messages overflow-y-auto h-full p-2 border-b">
+          <div className="chatbot-messages overflow-y-auto p-2 border-b">
             {messages.map((message, index) => (
               <div
                 key={index}
@@ -544,26 +528,26 @@ const toggleChatbot = () => {
           <div className="chatbot-buttons mt-4">
             <button
               onClick={() => handleButtonClick("Status zamówienia")}
-              className="w-full p-2 bg-lime-600 text-black rounded-md mb-2"
+              className="w-full p-2 bg-lime-600 text-black rounded-md mb-2 hover:bg-lime-400"
             >
               <i className="fa-brands fa-shopify mr-2"></i> Status zamówienia
             </button>
             <button
               onClick={() => handleButtonClick("Wysyłka")}
-              className="w-full p-2 bg-lime-600 text-black rounded-md mb-2"
+              className="w-full p-2 bg-lime-600 text-black rounded-md mb-2 hover:bg-lime-400"
             >
               <i className="fa-solid fa-truck-fast mr-2"></i> Wysyłka
             </button>
             <button
               onClick={() => handleButtonClick("Metody płatności")}
-              className="w-full p-2 bg-lime-600 text-black rounded-md mb-2"
+              className="w-full p-2 bg-lime-600 text-black rounded-md mb-2 hover:bg-lime-400"
             >
               <i className="fa-regular fa-credit-card mr-2"></i> Metody
               płatności
             </button>
             <button
               onClick={() => handleButtonClick("Pomoc techniczna")}
-              className="w-full p-2 bg-lime-600 text-black rounded-md mb-2"
+              className="w-full p-2 bg-lime-600 text-black rounded-md mb-2 hover:bg-lime-400"
             >
               <i className="fa-regular fa-circle-question mr-2"></i> Pomoc
               techniczna
@@ -579,7 +563,7 @@ const toggleChatbot = () => {
               onChange={(e) => setUserMessage(e.target.value)}
             />
             <button
-              className="ml-2 p-2 bg-lime-600 text-white rounded-md"
+              className="ml-2 p-2 rounded-md"
               onClick={handleSendMessage}
             >
               Wyślij
