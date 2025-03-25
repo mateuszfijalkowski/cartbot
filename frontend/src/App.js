@@ -28,7 +28,7 @@ function App() {
   const [showMessage, setShowMessage] = useState("");
   const [chatMessages, setChatMessages] = useState([]);
   const [isChatbotReminderActive, setIsChatbotReminderActive] = useState(false);
-  const [chatbotMessages, setChatbotMessages] = useState([]);
+  const [setChatbotMessages] = useState([]);
   const [cart, setCart] = useState(
     JSON.parse(localStorage.getItem("cart")) || []
   );
@@ -148,19 +148,6 @@ function App() {
   
       return updatedFavorites;
     });
-  };
-
-  const sendFavoriteToChatbot = (product) => {
-    setChatMessages((prevMessages) => [
-      ...prevMessages,
-      {
-        text: `O! Widzę, że spodobał Ci się produkt <strong>${product.name}</strong>. Możesz zobaczyć więcej szczegółów tutaj:`,
-        link: `/product/${product.id}`,
-        sender: "bot",
-      },
-    ]);
-
-    setIsChatbotReminderActive(true);
   };
 
   const login = (userData) => {
