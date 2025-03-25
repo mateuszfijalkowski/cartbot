@@ -13,21 +13,19 @@ const ProductsPage = ({ handleAddToCart }) => {
     priceMax: 10000,
     brand: '',
   });
-  const [loading, setLoading] = useState(true); // Stan ładowania
+  const [loading, setLoading] = useState(true);
   const location = useLocation();
-  const [activeCategory, setActiveCategory] = useState(''); // Aktywna kategoria
+  const [activeCategory, setActiveCategory] = useState('');
   const categories = ["smartphone", "laptop", "tablet", "sluchawki", "akcesoria", "smartwatch"];
 
   useEffect(() => {
-    // Pobieranie produktów z backendu
     fetch('http://localhost:5000/products')
       .then((response) => response.json())
       .then((data) => {
         setProducts(data);
         setFilteredProducts(data);
-        setLoading(false); // Produkty załadowane
+        setLoading(false);
 
-        // Obsługa kategorii z parametrów URL
         const queryParams = new URLSearchParams(location.search);
         const category = queryParams.get('category');
         if (category) {
@@ -37,7 +35,7 @@ const ProductsPage = ({ handleAddToCart }) => {
       })
       .catch((error) => {
         console.error('Błąd pobierania produktów:', error);
-        setLoading(false); // Wyłączenie stanu ładowania w razie błędu
+        setLoading(false);
       });
   }, [location.search]);
 
@@ -79,7 +77,7 @@ const ProductsPage = ({ handleAddToCart }) => {
       brand: '',
     });
     setFilteredProducts(products);
-    setActiveCategory(''); // Reset kategorii
+    setActiveCategory('');
   };
 
   if (loading) {
@@ -89,9 +87,7 @@ const ProductsPage = ({ handleAddToCart }) => {
   return (
     <div className="flex">
       <div className="w-1/4 p-4">
-        {/* Przycisk Kategorie */}
         <CategoryMenu categories={categories} />
-        {/* Sidebar z filtrami */}
         <FilterSidebar applyFilters={applyFilters} clearFilters={clearFilters} />
       </div>
   

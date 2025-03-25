@@ -19,8 +19,7 @@ const Login = ({ login }) => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-  
-    // Wysyłamy dane logowania do backendu
+
     fetch('http://localhost:5000/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -29,9 +28,9 @@ const Login = ({ login }) => {
       .then(response => response.json())
       .then(data => {
         if (data.message === 'Zalogowano pomyślnie!') {
-          login(data.user);  // Zapisujemy użytkownika w kontekście
-          localStorage.setItem('user', JSON.stringify(data.user)); // Zapisujemy dane użytkownika w localStorage
-          navigate('/'); // Przekierowanie na stronę główną po zalogowaniu
+          login(data.user);
+          localStorage.setItem('user', JSON.stringify(data.user));
+          navigate('/');
         } else {
           alert('Błąd logowania');
         }

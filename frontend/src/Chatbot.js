@@ -3,15 +3,14 @@ import React, { useState, useEffect } from "react";
 const Chatbot = ({ cart, favorites }) => {
   const [messages, setMessages] = useState([]);
   const [userMessage, setUserMessage] = useState("");
-  const [orderNumber, setOrderNumber] = useState(""); // Zarządzanie numerem zamówienia
+  const [orderNumber, setOrderNumber] = useState("");
   const [isChatbotOpen, setIsChatbotOpen] = useState(false);
-  const [products, setProducts] = useState([]); // Przechowywanie produktów
-  const [activeInput, setActiveInput] = useState(null); // Do obsługi dynamicznego trybu
-  const [isReminderSet, setIsReminderSet] = useState(false); // Flaga przypomnienia
-  const [isFavoriteReminderSet, setIsFavoriteReminderSet] = useState(false); // Flaga dla ulubionych produktów
+  const [products, setProducts] = useState([]);
+  const [activeInput, setActiveInput] = useState(null);
+  const [isReminderSet, setIsReminderSet] = useState(false);
+  const [isFavoriteReminderSet, setIsFavoriteReminderSet] = useState(false);
 
   useEffect(() => {
-    // Pobieranie produktów z backendu
     fetch("http://localhost:5000/products")
       .then((response) => response.json())
       .then((data) => setProducts(data))
@@ -22,7 +21,6 @@ const Chatbot = ({ cart, favorites }) => {
     if (favorites && favorites.length > 0) {
       const latestFavorite = favorites[favorites.length - 1];
 
-      // Sprawdź, czy wiadomość o tym produkcie już istnieje
       const isAlreadyAdded = messages.some(
         (message) =>
           message.sender === "bot" && message.text.includes(latestFavorite.name)
@@ -33,19 +31,19 @@ const Chatbot = ({ cart, favorites }) => {
           text: `😍 Ooo! Widzę, że spodobał Ci się <strong>${latestFavorite.name}</strong>. Sprawdź szczegóły tego produktu tutaj:`,
           link: `/product/${latestFavorite.id}`,
           sender: "bot",
-          id: `favorite-${latestFavorite.id}`, // Dodaj unikalne ID do wiadomości
+          id: `favorite-${latestFavorite.id}`,
         };
 
         setMessages((prevMessages) => [...prevMessages, message]);
 
         if (!isChatbotOpen) {
-          setIsFavoriteReminderSet(true); // Flaga do pokazania "ping"
+          setIsFavoriteReminderSet(true);
         }
       }
     }
   }, [favorites, isChatbotOpen, messages]);
 
-  // Dodaj useEffect, który usunie wiadomość po otwarciu chatbota
+
   useEffect(() => {
     if (isChatbotOpen) {
       setMessages((prevMessages) =>
@@ -57,11 +55,10 @@ const Chatbot = ({ cart, favorites }) => {
             )
         )
       );
-      setIsFavoriteReminderSet(false); // Resetuj ping
+      setIsFavoriteReminderSet(false);
     }
   }, [isChatbotOpen]);
 
-  // Funkcja obsługująca wiadomość powitalną
   const sendWelcomeMessage = () => {
     const welcomeMessage = {
       text: "Cześć! Jak mogę Ci pomóc? 😄 ",
@@ -77,7 +74,6 @@ const Chatbot = ({ cart, favorites }) => {
     setMessages([welcomeMessage, instructionsMessage]);
   };
 
-  // Funkcja wysyłająca wiadomość z instrukcjami finalizacji zamówienia
   const sendFinalizationSteps = () => {
     const finalizationMessage = {
       text: `
@@ -93,21 +89,19 @@ const Chatbot = ({ cart, favorites }) => {
     setMessages((prevMessages) => [...prevMessages, finalizationMessage]);
   };
 
-  // Ustawienie przypomnienia o złożeniu zamówienia
   useEffect(() => {
     if (cart && cart.length > 0 && !isReminderSet) {
       const timer = setTimeout(() => {
-        setIsReminderSet(true); // Flaga do uruchomienia pingu
-        sendFinalizationSteps(); // Wyślij wiadomość z instrukcjami
+        setIsReminderSet(true);
+        sendFinalizationSteps();
       }, 2 * 60 * 1000); // 5 sekund dla testów, później zmienić na 2 * 60 * 1000 dla 2 minut
 
-      return () => clearTimeout(timer); // Czyść timer przy zmianach
+      return () => clearTimeout(timer);
     }
   }, [cart, isReminderSet]);
 
-  // Propozycja akcesorium dla produktu
   useEffect(() => {
-    const sentMessages = new Set(); // Lokalny zestaw przechowujący wysłane wiadomości.
+    const sentMessages = new Set();
   
     if (cart && cart.length > 0) {
       const productIdsInCart = cart.map((product) => product.id);
@@ -120,12 +114,10 @@ const Chatbot = ({ cart, favorites }) => {
               const productInCart = cart.find((p) => p.id === productId);
   
               const messageId = `accessory-${productId}`;
-  
-              // Sprawdzaj w lokalnym zestawie
+
               if (!sentMessages.has(messageId)) {
-                sentMessages.add(messageId); // Oznacz wiadomość jako wysłaną
-  
-                // Generowanie listy linków do akcesoriów
+                sentMessages.add(messageId);
+
                 const accessoryLinks = accessories
                   .map(
                     (accessory) =>
@@ -154,20 +146,14 @@ const Chatbot = ({ cart, favorites }) => {
     }
   }, [cart, isChatbotOpen]);
   
-  
-  
-
-  // Funkcja otwierania/zamykania chatbota
   const toggleChatbot = () => {
     setIsChatbotOpen(!isChatbotOpen);
     if (!isChatbotOpen) {
-      // Wiadomość powitalna przy otwarciu
       sendWelcomeMessage();
 
-      // Jeśli flaga przypomnienia jest ustawiona, wysyłamy wiadomość od razu po otwarciu
       if (isReminderSet) {
         sendFinalizationSteps();
-        setIsReminderSet(false); // Resetujemy flagę przypomnienia
+        setIsReminderSet(false);
       }
     }
   };
@@ -230,7 +216,7 @@ const Chatbot = ({ cart, favorites }) => {
       );
 
       if (compareMatch) {
-        const [, keyword1, keyword2, category] = compareMatch; // Destrukturyzacja z dopasowania
+        const [, keyword1, keyword2, category] = compareMatch;
         const validCategories = [
           "smartphone",
           "laptop",
@@ -259,7 +245,6 @@ const Chatbot = ({ cart, favorites }) => {
         return;
       }
 
-      // Default response if no match is found
       const botMessage = { text: botResponse, sender: "bot" };
       setMessages((prevMessages) => [...prevMessages, botMessage]);
 
@@ -268,12 +253,10 @@ const Chatbot = ({ cart, favorites }) => {
   };
 
   const handleCompareProducts = (keyword1, keyword2, category) => {
-    // Filtrujemy produkty na podstawie kategorii
     const filteredProducts = products.filter(
       (product) => product.category.toLowerCase() === category.toLowerCase()
     );
 
-    // Znajdujemy produkty na podstawie marki
     const product1 = filteredProducts.find((product) =>
       product.name.toLowerCase().includes(keyword1.toLowerCase())
     );
@@ -282,12 +265,10 @@ const Chatbot = ({ cart, favorites }) => {
       product.name.toLowerCase().includes(keyword2.toLowerCase())
     );
 
-    // Sprawdzamy, czy oba produkty zostały znalezione
     if (!product1 || !product2) {
       return "Nie znaleziono obu produktów w wybranej kategorii. Upewnij się, że podałeś odpowiednie słowa kluczowe i kategorię.";
     }
 
-    // Parsujemy szczegóły techniczne obu produktów
     let details1, details2;
     try {
       details1 = JSON.parse(product1.detailed_description);
@@ -296,7 +277,6 @@ const Chatbot = ({ cart, favorites }) => {
       return "Błąd podczas odczytywania szczegółów technicznych produktów.";
     }
 
-    // Wybieramy wspólne klucze dla danej kategorii
     const categoryAttributes = {
       laptop: ["Procesor", "RAM", "Dysk SSD", "Karta graficzna", "Ekran"],
       smartphone: [
@@ -319,7 +299,6 @@ const Chatbot = ({ cart, favorites }) => {
 
     const attributes = categoryAttributes[category.toLowerCase()] || [];
 
-    // Generujemy tabelę porównawczą
     const comparisonTable = `
       <table class="w-full text-left border-collapse mt-4">
         <thead>
@@ -356,7 +335,6 @@ const Chatbot = ({ cart, favorites }) => {
       </table>
     `;
 
-    // Dodajemy link do strony kategorii
     const viewAllLink = `
       <p class="mt-4">
         <a href="/products?category=${category}" target="_self" class="text-lime-500 underline">
@@ -380,7 +358,7 @@ const Chatbot = ({ cart, favorites }) => {
       const botMessage = { text: botResponse, sender: "bot" };
       setMessages((prevMessages) => [...prevMessages, botMessage]);
 
-      setOrderNumber(""); // Reset pola tekstowego
+      setOrderNumber("");
     } else {
       const botResponse = "Proszę podać numer zamówienia.";
       const botMessage = { text: botResponse, sender: "bot" };
@@ -394,7 +372,7 @@ const Chatbot = ({ cart, favorites }) => {
 
     switch (buttonText) {
       case "Status zamówienia":
-        setActiveInput("orderStatus"); // Aktywuj tryb dla numeru zamówienia
+        setActiveInput("orderStatus");
         const botMessage = {
           text: "Proszę podaj numer swojego zamówienia, a sprawdzę jego status.",
           sender: "bot",
@@ -452,14 +430,14 @@ const Chatbot = ({ cart, favorites }) => {
       <button
         className={`fixed bottom-4 left-5 z-50 p-3 bg-lime-600 rounded-full text-black size-16 flex items-center justify-center ${
           (isFavoriteReminderSet || isReminderSet) && !isChatbotOpen
-            ? "animate-bounce" // Animacja "ping"
+            ? "animate-bounce"
             : ""
         }`}
         onClick={() => {
           toggleChatbot();
-          setIsFavoriteReminderSet(false); // Reset flagi ulubionych
+          setIsFavoriteReminderSet(false);
           if (isReminderSet) {
-            setIsReminderSet(false); // Reset flagi koszyka
+            setIsReminderSet(false);
           }
         }}
       >
@@ -502,7 +480,6 @@ const Chatbot = ({ cart, favorites }) => {
               </div>
             ))}
 
-            {/* Dynamiczne pole do wpisywania numeru zamówienia */}
             {activeInput === "orderStatus" && (
               <div className="mt-4">
                 <input
@@ -515,7 +492,7 @@ const Chatbot = ({ cart, favorites }) => {
                 <button
                   onClick={() => {
                     handleCheckOrderStatus();
-                    setActiveInput(null); // Wyłącz tryb po sprawdzeniu
+                    setActiveInput(null);
                   }}
                   className="bg-lime-600 text-white py-1 px-3 rounded-md hover:bg-lime-500"
                 >

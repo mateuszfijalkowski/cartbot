@@ -16,19 +16,19 @@ const ProductDetails = ({ handleAddToCart }) => {
 
   const handleAddToCartClick = () => {
     if (product) {
-      handleAddToCart(product) // Dodajemy produkt do koszyka
+      handleAddToCart(product)
     }
   }
 
   const handleBackClick = () => {
-    navigate('/') // Przekierowanie do strony głównej z produktami
+    navigate('/')
   }
 
   if (!product) {
     return <p>Ładowanie...</p>
   }
 
-  const description = JSON.parse(product.detailed_description) // Parsowanie szczegółowego opisu
+  const description = JSON.parse(product.detailed_description)
 
   return (
     <div className="p-4 max-w-4xl mx-auto text-white mt-20">
@@ -44,7 +44,6 @@ const ProductDetails = ({ handleAddToCart }) => {
 
       <div className="space-y-4 mb-6">
         <h3 className="text-3xl font-semibold">Szczegóły produktu:</h3>
-        {/* Wyświetlamy szczegółowy opis produktu */}
         <div className="space-y-2">
           {Object.keys(description).map((key, index) => (
             <div key={index} className="mb-2">

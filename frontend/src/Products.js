@@ -7,7 +7,7 @@ import CategoryMenu from "./CategoryMenu";
 const Products = ({ handleAddToCart, handleToggleFavorite, favorites }) => {
   const [products, setProducts] = useState([]);
   const [filteredProducts, setFilteredProducts] = useState([]);
-  const [accessoryIndex, setAccessoryIndex] = useState(0); // Indeks dla slidera akcesoriów
+  const [accessoryIndex, setAccessoryIndex] = useState(0);
   const categories = [
     "smartphone",
     "laptop",
@@ -89,10 +89,9 @@ const Products = ({ handleAddToCart, handleToggleFavorite, favorites }) => {
 
   const groupedProducts = groupProductsByCategory(filteredProducts);
 
-  // Funkcja do obsługi przesuwania slidera
   const handleSlide = (direction) => {
     const accessories = groupedProducts["akcesoria"] || [];
-    const maxIndex = accessories.length - 3; // Liczba maksymalnych przesunięć
+    const maxIndex = accessories.length - 3;
     if (direction === "left" && accessoryIndex > 0) {
       setAccessoryIndex(accessoryIndex - 1);
     } else if (direction === "right" && accessoryIndex < maxIndex) {
@@ -182,7 +181,6 @@ const Products = ({ handleAddToCart, handleToggleFavorite, favorites }) => {
                       </div>
                     ))}
                 </div>
-                {/* Przyciski slidera */}
                 <button
                   onClick={() => handleSlide("left")}
                   className="absolute left-0 top-1/2 transform -translate-y-1/2 bg-lime-600 text-white px-3 py-2 rounded-full shadow hover:bg-lime-500 transition duration-300 z-10"

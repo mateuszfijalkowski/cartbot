@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-const Checkout = ({ cart, setCart }) => { // Dodano `setCart` do props
+const Checkout = ({ cart, setCart }) => { 
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [address, setAddress] = useState('');
-    const [paymentMethod, setPaymentMethod] = useState(''); // Wybrana metoda płatności
-    const navigate = useNavigate(); // Hook do nawigacji
+    const [paymentMethod, setPaymentMethod] = useState('');
+    const navigate = useNavigate();
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -16,14 +16,13 @@ const Checkout = ({ cart, setCart }) => { // Dodano `setCart` do props
             return;
         }
 
-        // Przygotowujemy dane zamówienia
         const orderData = {
-            userId: 1, // Zakładamy, że użytkownik ma ID 1
+            userId: 1,
             cart: cart,
             name: name,
             email: email,
             address: address,
-            paymentMethod: paymentMethod, // Dodajemy metodę płatności
+            paymentMethod: paymentMethod,
         };
 
         try {
@@ -37,12 +36,11 @@ const Checkout = ({ cart, setCart }) => { // Dodano `setCart` do props
 
             const data = await response.json();
             if (response.ok) {
-                // Reset koszyka
                 setCart([]);
-                localStorage.removeItem('cart'); // Usuwamy koszyk z localStorage
+                localStorage.removeItem('cart');
 
-                alert(data.message); // Powiadomienie o złożeniu zamówienia
-                navigate('/order-confirmation'); // Przekierowanie na stronę potwierdzenia zamówienia
+                alert(data.message);
+                navigate('/order-confirmation');
             } else {
                 alert(`Błąd: ${data.message}`);
             }

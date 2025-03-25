@@ -16,7 +16,6 @@ db.run('PRAGMA foreign_keys = ON;', (err) => {
 
 
 db.serialize(() => {
-  // Tworzymy tabelę produktów, jeśli jeszcze jej nie ma
   db.run(`
     CREATE TABLE IF NOT EXISTS products (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -34,7 +33,6 @@ db.serialize(() => {
   )*/
 })
 
-// Tworzymy tabelę użytkowników, jeśli jeszcze nie istnieje
 db.run(`
     CREATE TABLE IF NOT EXISTS users (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -44,7 +42,6 @@ db.run(`
     )
   `)
 
-// Tworzymy tabelę zamówień, jeśli jeszcze nie istnieje
 db.run(`
     CREATE TABLE IF NOT EXISTS orders (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -55,7 +52,6 @@ db.run(`
     )
   `)
 
-// Tworzymy tabelę order_items (produkty w zamówieniu), jeśli jeszcze nie istnieje
 db.run(`
     CREATE TABLE IF NOT EXISTS order_items (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -68,7 +64,6 @@ db.run(`
     )
   `)
 
-// Tworzymy tabelę product_accessories, jeśli jeszcze nie istnieje
 db.run(`
   CREATE TABLE IF NOT EXISTS product_accessories (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -87,7 +82,7 @@ const addProduct = (
   image,
   detailedDescription,
   category,
-  brand // Dodajemy markę do funkcji
+  brand
 ) => {
   db.get('SELECT id FROM products WHERE name = ?', [name], (err, row) => {
     if (err) {
@@ -107,7 +102,7 @@ const addProduct = (
         image,
         JSON.stringify(detailedDescription),
         category,
-        brand,  // Dodajemy markę tutaj
+        brand,
         (err) => {
           if (err) {
             console.error('Błąd podczas dodawania produktu:', err.message);
@@ -145,7 +140,7 @@ addProduct(
   {
     Wyświetlacz: '6.2", 2340 x 1080px, Dynamic AMOLED 2X',
     'Pamięć RAM': '8 GB',
-    'Pamięć wewnętrzna': '128 GB',
+    'Pamięć wbudowana [GB]': '128 GB',
     'Pojemność akumulatora': '4000 mAh',
     Procesor: 'Samsung Exynos 2400, Dziesięciordzeniowy',
     Aparat: 'Tylny 50 Mpx + 12 Mpx + 10 Mpx, Przedni 12 Mpx',
@@ -158,9 +153,9 @@ addProduct(
 
 addProduct(
   'Smartfon ASUS ZenFone 10\n8/256GB 5G 5.92" 144Hz Czarny 90AI00M1-M0090',
-  2799.99, // Cena produktu
-  'Nowoczesny smartfon z systemem Android', // Opis produktu
-  'zenfone_10.jpg', // Nazwa pliku obrazu
+  2799.99,
+  'Nowoczesny smartfon z systemem Android',
+  'zenfone_10.jpg',
   {
     Wyświetlacz: '5.92", 2400 x 1080px, Super AMOLED',
     'Pamięć RAM': '8 GB',
@@ -171,7 +166,7 @@ addProduct(
     Komunikacja: '5G, Wi-Fi, NFC, Bluetooth 5.3, USB typ C',
     'Wersja systemu': 'Android 13',
   },
-  'smartphone',// Kategoria produktu
+  'smartphone',
   'asus',
 )
 
@@ -216,7 +211,7 @@ addProduct(
   'Tablet APPLE iPad\n10.9" 10 gen. 64 GB Wi-Fi Niebieski',
   1599.99,
   'Tablet do pracy i rozrywki',
-  'tablet_apple_ipad_10_9.jpg', // Nazwa pliku obrazu
+  'tablet_apple_ipad_10_9.jpg',
   {
     Wyświetlacz: '10.9"',
     'Pamięć wbudowana [GB]': '64',
@@ -288,7 +283,7 @@ addProduct(
   'Laptop ASUS TUF Gaming F15\nFX507VJ-LP075 15.6" IPS 144Hz i7-13620H 16GB RAM 1TB SSD GeForce RTX4070 DLSS 3',
   6299.99,
   'Laptop gamingowy z procesorem Intel Core i7 i kartą graficzną NVIDIA GeForce RTX 4070',
-  'asus_tuf_f15.jpg', // Nazwa pliku obrazu
+  'asus_tuf_f15.jpg',
   {
     Procesor: 'Intel Core i7-13620H',
     RAM: '16GB, DDR5, 4800MHz',
@@ -299,15 +294,15 @@ addProduct(
     'Technologia chłodzenia': 'Zaawansowana technologia chłodzenia',
     'Konstrukcja': 'Wytrzymała i udoskonalona konstrukcja',
   },
-  'laptop', // Kategoria
-  'asus' // Marka produktu
+  'laptop',
+  'asus'
 )
 
 addProduct(
   'Kabel USB-C - Lightning APPLE 1m',
   119.99,
   'Kabel USB-C do Lightning o długości 1m, szybkie ładowanie i przesył danych',
-  'apple_usb_c_lightning.jpg', // Nazwa pliku obrazu
+  'apple_usb_c_lightning.jpg',
   {
     Typ: 'USB-C - Lightning',
     'Długość [m]': '1',
@@ -315,15 +310,15 @@ addProduct(
     'Kabel kątowy': 'Nie',
     'Kabel magnetyczny': 'Nie',
   },
-  'akcesoria', // Kategoria produktu, zakładając, że to akcesorium
-  'apple', // Marka produktu
+  'akcesoria',
+  'apple',
 )
 
 addProduct(
   'Etui APPLE Clear Case MagSafe do iPhone 16 Pro\nPrzezroczysty',
   249.99,
   'Etui magnetyczne z systemem MagSafe, przeznaczone do iPhone 16 Pro. Przezroczysty materiał.',
-  'apple_clear_case_magsafe_iphone_16pro.jpg', // Nazwa pliku obrazu
+  'apple_clear_case_magsafe_iphone_16pro.jpg',
   {
     Typ: 'Etui magnetyczne, Etui nakładka',
     'Materiał': 'Poliwęglan, TPU',
@@ -331,15 +326,15 @@ addProduct(
     'Seria telefonu': 'iPhone',
     'Model telefonu': 'iPhone 16 Pro',
   },
-  'akcesoria', // Kategoria produktu, zakładając, że to akcesorium
-  'apple', // Marka produktu
+  'akcesoria',
+  'apple',
 )
 
 addProduct(
   'Apple Watch 10 GPS 46mm\nkoperta z aluminium (onyks) + pasek sportowy rozmiar M/L (czarny)',
   2028.99,
   'Smartwatch Apple Watch 10 z GPS, 46mm koperta z aluminium, pasek sportowy rozmiar M/L w kolorze onyx.',
-  'apple_watch_10_onyks.jpg', // Nazwa pliku obrazu
+  'apple_watch_10_onyks.jpg',
   {
     Rodzaj: 'Smartwatch',
     'Pulsoksymetr': 'Tak',
@@ -350,15 +345,15 @@ addProduct(
     'Wykrywanie bezdechu': 'Tak',
     'Funkcje nurkowe': 'Tak',
   },
-  'smartwatch', // Kategoria produktu
-  'apple', // Marka produktu
+  'smartwatch',
+  'apple',
 )
 
 addProduct(
   'Smartwatch SAMSUNG Galaxy Watch 7\nSM-L300NZ 40mm Kremowy',
   979.99,
   'Smartwatch Samsung Galaxy Watch 7 z 40mm kopertą w kolorze kremowym, GPS, Bluetooth, NFC, WiFi, kompatybilny z Androidem.',
-  'galaxy_watch_7_40mm_kremowy.jpg', // Nazwa pliku obrazu
+  'galaxy_watch_7_40mm_kremowy.jpg',
   {
     Rodzaj: 'Smartwatch',
     Pulsoksymetr: 'Tak',
@@ -370,15 +365,15 @@ addProduct(
     'Galaxy AI': 'Wspierające funkcje zdrowotne',
     Procesor: 'Nowy procesor 3 nm',
   },
-  'smartwatch', // Kategoria produktu
-  'samsung', // Marka produktu
+  'smartwatch',
+  'samsung',
 )
 
 addProduct(
   'Słuchawki ASUS ROG Cetra True Wireless\nDokanałowe, ANC, Dźwięk przestrzenny Biały',
   420.99,
   'Słuchawki bezprzewodowe do grania',
-  'rog_cetra_true_wireless.jpg', // Nazwa pliku obrazu
+  'rog_cetra_true_wireless.jpg',
   {
     Typ: 'Dokanałowe',
     'Bezprzewodowe': 'Tak',
@@ -387,15 +382,15 @@ addProduct(
     'Dźwięk przestrzenny': '2.0, 7.1',
     Kolor: 'Biały',
   },
-  'sluchawki', // Kategoria produktu
-  'asus', // Marka
+  'sluchawki',
+  'asus',
 )
 
 addProduct(
   'Etui SAMSUNG Smart View Wallet Case do Samsung Galaxy S24\nFE Czarny EF-ZS721CBEGWW',
   249.99,
   'Etui portfel, Etui z klapką do Samsung Galaxy S24 FE',
-  'samsung_smart_view_wallet_case.jpg', // Nazwa pliku obrazu
+  'samsung_smart_view_wallet_case.jpg',
   {
     'Dominujący kolor': 'Czarny',
     'Typ': 'Etui portfel, Etui z klapką',
@@ -404,8 +399,8 @@ addProduct(
     'Seria telefonu': 'Galaxy S',
     'Model telefonu': 'Galaxy S24 FE',
   },
-  'akcesoria', // Kategoria produktu
-  'samsung', // Marka
+  'akcesoria',
+  'samsung',
 )
 
 addProduct(
@@ -445,36 +440,36 @@ addProduct(
 );
 
 addProduct(
-  'Etui na laptopa TECH-PROTECT Neopren 15-16 cali Czarny', // Nazwa produktu
-  47.99, // Cena produktu
-  'Etui ochronne na laptopa z materiału wodoodpornego, kompatybilne z laptopami 15-16 cali', // Opis produktu
-  'etui_tech_protect.jpg', // Ścieżka obrazu produktu
+  'Etui na laptopa TECH-PROTECT Neopren 15-16 cali Czarny',
+  47.99,
+  'Etui ochronne na laptopa z materiału wodoodpornego, kompatybilne z laptopami 15-16 cali',
+  'etui_tech_protect.jpg',
   {
     Typ: 'Etui ochronne',
     'Materiał': 'Neopren',
     'Kompatybilność': 'Laptopy 15-16 cali',
     'Materiał wodoodporny': 'Tak',
     Kolor: 'Czarny'
-  }, // Szczegółowy opis w formacie JSON
-  'akcesoria', // Kategoria produktu
-  'TECH-PROTECT' // Marka produktu
+  },
+  'akcesoria',
+  'TECH-PROTECT'
 );
 
 addProduct(
   'Kabel USB-C - USB-C SAMSUNG 1.5 m Czarny',
-  34.99, // Cena promocyjna
+  34.99,
   'Kabel USB-C do USB-C o długości 1.5 m, kompatybilny z urządzeniami Samsung, szybkie ładowanie i przesył danych.',
-  'samsung_usb_c_cable.jpg', // Nazwa pliku obrazu
+  'samsung_usb_c_cable.jpg',
   {
     Typ: 'USB-C - USB-C',
     'Długość [m]': '1.5',
     'Wyświetlacz LCD': 'Nie',
     'Kabel kątowy': 'Nie',
     'Kabel magnetyczny': 'Nie',
-    Funkcje: ['Szybkie ładowanie', 'Ładowanie i przesył danych'], // Dodatkowe informacje
+    Funkcje: ['Szybkie ładowanie', 'Ładowanie i przesył danych'],
   },
-  'akcesoria', // Kategoria produktu
-  'samsung', // Marka produktu
+  'akcesoria',
+  'samsung',
 );
 
 addProduct(
@@ -583,11 +578,11 @@ const addAccessoryRelation = (productId, accessoryId) => {
   });
 };
 
-// Przypisanie akcesorium o ID 163 do produktu o ID 146
+// Przypisanie akcesorium do produktu na podstawie id
 addAccessoryRelation(146, 163);
-addAccessoryRelation(147, 165);
+addAccessoryRelation(175, 165);
 addAccessoryRelation(146, 157);
-addAccessoryRelation(147, 169);
+addAccessoryRelation(175, 169);
 addAccessoryRelation(154, 172);
 addAccessoryRelation(149, 171);
 addAccessoryRelation(166, 173);
@@ -595,7 +590,6 @@ addAccessoryRelation(149, 170);
 addAccessoryRelation(166, 170);
 addAccessoryRelation(154, 170);
 
-// Przypisujemy etui do wszystkich laptopów
 addAccessoryRelation(
   'Laptop APPLE MacBook Air 2024\n13.6" Retina M3 16GB RAM 256GB SSD macOS Północ',
   'Etui na laptopa TECH-PROTECT Neopren 15-16 cali Czarny'
@@ -630,7 +624,6 @@ const updateProductCategory = (productName, category) => {
   )
 }
 
-// Aktualizacja kategorii dla istniejących produktów
 updateProductCategory(
   'Smartfon APPLE iPhone 16 Pro 5G 128GB 6.3" 120Hz Tytan czarny',
   'smartphone',
@@ -669,7 +662,6 @@ updateProductCategory(
   'laptop',
 )
 
-// Funkcja do zaktualizowania marki dla produktów
 const updateProductBrand = (productName, brand) => {
   db.run(
     'UPDATE products SET brand = ? WHERE name = ?',
@@ -685,7 +677,6 @@ const updateProductBrand = (productName, brand) => {
 }
 
 
-// Przypisanie marki do istniejących produktów
 updateProductBrand(
   'Smartfon APPLE iPhone 16 Pro 5G 128GB 6.3" 120Hz Tytan czarny',
   'apple',
@@ -724,10 +715,6 @@ updateProductBrand(
   'asus',
 )
 
-
-
-
-// Funkcja do dodawania zamówienia
 const addOrder = (userEmail, totalPrice, cartItems) => {
   db.run(
     'INSERT INTO orders (user_email, total_price) VALUES (?, ?)',
@@ -738,7 +725,7 @@ const addOrder = (userEmail, totalPrice, cartItems) => {
         return
       }
 
-      const orderId = this.lastID // ID nowo dodanego zamówienia
+      const orderId = this.lastID
 
       const stmtItems = db.prepare(
         'INSERT INTO order_items (order_id, product_id, quantity, price) VALUES (?, ?, ?, ?)',

@@ -2,10 +2,10 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 
 const Contact = () => {
-  const navigate = useNavigate(); // Hook do nawigacji
+  const navigate = useNavigate();
 
   const handleBackToStore = () => {
-    navigate('/'); // Przenosi na stronę główną
+    navigate('/');
   };
 
   return (
@@ -33,7 +33,6 @@ const Contact = () => {
         <p>Poniedziałek - Piątek: 8:00 - 16:00</p>
       </div>
 
-      {/* Przyciski */}
       <button
         onClick={handleBackToStore}
         className="bg-black text-white py-2 px-6 rounded-md hover:bg-lime-500 transition duration-300 mr-2 mt-4"

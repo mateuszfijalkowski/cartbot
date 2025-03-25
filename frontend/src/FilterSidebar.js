@@ -16,11 +16,10 @@ const FilterSidebar = ({ applyFilters }) => {
   };
 
   const handleApplyFilters = () => {
-    applyFilters(filters); // Przekazujemy filtry do głównego komponentu
+    applyFilters(filters);
   };
 
   const handleClearFilters = () => {
-    // Resetujemy filtry do domyślnych wartości
     setFilters({
       priceMin: 0,
       priceMax: 10000,
@@ -37,7 +36,6 @@ const FilterSidebar = ({ applyFilters }) => {
     <div className="bg-zinc-800 text-white p-4 rounded-md w-full relative z-10 mt-36">
       <h3 className="text-xl font-bold mb-4"><i class="fa-solid fa-filter mr-2"></i>Filtry</h3>
 
-      {/* Cena minimalna */}
       <div className="mb-4">
         <label className="block">Cena minimalna</label>
         <input
@@ -52,7 +50,6 @@ const FilterSidebar = ({ applyFilters }) => {
         <p>Od: {filters.priceMin} zł</p>
       </div>
 
-      {/* Cena maksymalna */}
       <div className="mb-4">
         <label className="block">Cena maksymalna</label>
         <input
@@ -67,7 +64,6 @@ const FilterSidebar = ({ applyFilters }) => {
         <p>Do: {filters.priceMax} zł</p>
       </div>
 
-      {/* Marka */}
       <div className="mb-4">
         <label className="block">Marka</label>
         <select
@@ -86,7 +82,6 @@ const FilterSidebar = ({ applyFilters }) => {
         </select>
       </div>
 
-      {/* Przycisk do zastosowania filtrów */}
       <button
         onClick={handleApplyFilters}
         className="bg-lime-600 w-full p-2 rounded-md text-white hover:bg-lime-500"
@@ -94,7 +89,6 @@ const FilterSidebar = ({ applyFilters }) => {
         Zastosuj filtry
       </button>
 
-      {/* Przycisk do wyczyszczenia filtrów */}
       <button
         onClick={handleClearFilters}
         className="bg-red-600 w-full p-2 rounded-md text-white hover:bg-red-500 mt-4"

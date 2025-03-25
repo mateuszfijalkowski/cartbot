@@ -2,29 +2,28 @@ import React, { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 
 const Cart = ({ cart, removeFromCart }) => {
-  const [showMessage, setShowMessage] = useState('') // Stan powiadomienia
+  const [showMessage, setShowMessage] = useState('')
   const calculateTotalPrice = () => {
     return cart
       .reduce((total, item) => total + item.price * item.quantity, 0)
       .toFixed(2)
   }
-  const navigate = useNavigate() // Używamy useNavigate do nawigacji
+  const navigate = useNavigate()
 
   
   const handleRemoveFromCart = (item) => {
-    removeFromCart(item); // Usuwamy przedmiot z koszyka
-    setShowMessage(`${item.name} został usunięty z koszyka!`); // Wyświetlamy powiadomienie
+    removeFromCart(item);
+    setShowMessage(`${item.name} został usunięty z koszyka!`);
     setTimeout(() => {
-      setShowMessage(''); // Ukrywamy powiadomienie po 1,5 sekundy
+      setShowMessage('');
     }, 1500);
   };
   const handleBackToStore = () => {
-    navigate('/') // Przekierowanie do strony głównej z produktami
+    navigate('/')
   }
 
   return (
     <div className="p-4">
-      {/* Wyświetlanie powiadomienia o usunięciu produktu */}
       {showMessage && (
         <div className="fixed inset-0 flex items-center justify-center bg-opacity-50 bg-gray-900 z-50">
           <div className="bg-red-600 text-white py-4 px-6 rounded-md shadow-md w-72 text-center">
@@ -45,7 +44,7 @@ const Cart = ({ cart, removeFromCart }) => {
             <div key={item.id} className="flex items-center justify-between p-4 bg-white rounded-lg shadow-md">
               <div className="flex items-center">
                 <img
-                  src={`http://localhost:3000/images/${item.image}`} // Zmiana ścieżki do obrazu
+                  src={`http://localhost:3000/images/${item.image}`}
                   alt={item.name}
                   className="w-60 h-60 object-contain rounded-lg"
                 />
@@ -58,7 +57,7 @@ const Cart = ({ cart, removeFromCart }) => {
               <div className="flex items-center space-x-2">
                 <button
                   className="bg-red-500 text-white py-2 px-4 rounded-md hover:bg-red-600"
-                  onClick={() => handleRemoveFromCart(item)} // Wywołanie funkcji do usuwania
+                  onClick={() => handleRemoveFromCart(item)}
                 >
                   Usuń
                 </button>
@@ -68,7 +67,6 @@ const Cart = ({ cart, removeFromCart }) => {
         )}
       </div>
 
-      {/* Dodajemy przycisk "Przejdź do kasy" oraz "Wróć do produktów" */}
       <div className="mt-6 text-center space-x-2">
         <div className="font-bold text-lg text-white">Całkowita cena: {calculateTotalPrice()} zł</div>
         <Link to="/checkout">

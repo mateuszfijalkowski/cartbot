@@ -23,8 +23,8 @@ import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
 function App() {
-  const [user, setUser] = useState(null); // Zalogowany użytkownik
-  const [favorites, setFavorites] = useState([]); // Ulubione produkty
+  const [user, setUser] = useState(null);
+  const [favorites, setFavorites] = useState([]);
   const [showMessage, setShowMessage] = useState("");
   const [chatMessages, setChatMessages] = useState([]);
   const [isChatbotReminderActive, setIsChatbotReminderActive] = useState(false);
@@ -52,7 +52,7 @@ function App() {
   }, [user]);
 
   const handleAddToCart = (product) => {
-    setIsOrderPlaced(false); // reset, gdy użytkownik dodaje nowy produkt
+    setIsOrderPlaced(false);
     const existingProduct = cart.find((item) => item.id === product.id);
 
     if (existingProduct) {
@@ -67,14 +67,13 @@ function App() {
       localStorage.setItem("cart", JSON.stringify(updatedCart));
     }
 
-    setShowMessage(`${product.name} został dodany do koszyka!`); // Wyświetlamy powiadomienie
+    setShowMessage(`${product.name} został dodany do koszyka!`);
     setTimeout(() => {
       setShowMessage("");
-    }, 1500); // Ukrywamy powiadomienie po 1,5 sekundy
+    }, 1500);
   };
 
   const removeFromCart = (product) => {
-    // usuń z koszyka
     const updatedCart = cart
       .map((item) =>
         item.id === product.id ? { ...item, quantity: item.quantity - 1 } : item
@@ -125,8 +124,7 @@ function App() {
                 theme: "colored",
               }
             );
-  
-            // Powiadomienie do chatbota TYLKO przy dodaniu do ulubionych
+
             if (!isAlreadyFavorite) {
               setChatbotMessages((prevMessages) => [
                 ...prevMessages,
@@ -135,9 +133,8 @@ function App() {
                   sender: "bot",
                 },
               ]);
-  
-              // Aktywacja powiadomienia w chatbocie
-              setIsChatbotReminderActive(true); // Ustawia flagę dla "pingu"
+
+              setIsChatbotReminderActive(true);
             }
           }
         })
@@ -152,8 +149,7 @@ function App() {
       return updatedFavorites;
     });
   };
-  
-  // Funkcja do wysyłania wiadomości do chatbota i aktywowania powiadomienia
+
   const sendFavoriteToChatbot = (product) => {
     setChatMessages((prevMessages) => [
       ...prevMessages,
@@ -164,7 +160,6 @@ function App() {
       },
     ]);
 
-    // Wywołanie powiadomienia na przycisku chatbota
     setIsChatbotReminderActive(true);
   };
 
@@ -212,7 +207,7 @@ function App() {
           )}
           <Chatbot
             cart={cart}
-            favorites={favorites} // Przekazanie ulubionych
+            favorites={favorites}
             messages={chatMessages}
             setMessages={setChatMessages}
             isChatbotReminderActive={isChatbotReminderActive}
@@ -245,7 +240,7 @@ function App() {
               element={
                 <Checkout
                   cart={cart}
-                  setCart={setCart} // przekazanie funkcji setCart do resetowania koszyka
+                  setCart={setCart}
                 />
               }
             />
@@ -255,7 +250,7 @@ function App() {
                 <Profile
                   user={user}
                   favorites={favorites}
-                  handleToggleFavorite={handleToggleFavorite} // Przekazanie funkcji
+                  handleToggleFavorite={handleToggleFavorite}
                 />
               }
             />

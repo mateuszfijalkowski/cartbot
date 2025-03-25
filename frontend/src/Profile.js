@@ -31,7 +31,7 @@ const Profile = ({ user, favorites, handleToggleFavorite }) => {
             >
               <div>
                 <img
-                  src={`http://localhost:3000/images/${product.image}`} // Dynamiczny link do obrazu
+                  src={`http://localhost:3000/images/${product.image}`}
                   alt={product.name}
                   className="w-full h-48 object-contain mb-4 rounded-md"
                 />

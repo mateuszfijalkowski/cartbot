@@ -9,10 +9,8 @@ const PORT = process.env.PORT || 5000;
 app.use(cors());
 app.use(express.json());
 
-// Serwowanie obrazów z folderu 'public/images'
 app.use('/images', express.static(path.join(__dirname, 'public/images')));
 
-// Endpoint do składania zamówienia
 app.post('/order', (req, res) => {
   const { email, cart } = req.body;
 
@@ -22,13 +20,11 @@ app.post('/order', (req, res) => {
       .json({ message: 'Brak produktów w koszyku lub brak emaila.' });
   }
 
-  // Obliczamy całkowitą cenę zamówienia
   const totalPrice = cart.reduce(
     (total, item) => total + item.price * item.quantity,
     0
   );
 
-  // Tworzymy zamówienie w tabeli 'orders', używając user_email zamiast user_id
   db.run(
     'INSERT INTO orders (user_email, total_price) VALUES (?, ?)',
     [email, totalPrice],
@@ -37,9 +33,8 @@ app.post('/order', (req, res) => {
         return res.status(500).json({ message: err.message });
       }
 
-      const orderId = this.lastID; // ID ostatnio dodanego zamówienia
+      const orderId = this.lastID;
 
-      // Dodajemy produkty do tabeli 'order_items'
       const stmt = db.prepare(
         'INSERT INTO order_items (order_id, product_id, quantity, price) VALUES (?, ?, ?, ?)'
       );
@@ -55,13 +50,11 @@ app.post('/order', (req, res) => {
 
 app.post('/register', (req, res) => {
     const { name, email, password } = req.body;
-  
-    // Sprawdzamy, czy wszystkie dane zostały przesłane
+
     if (!name || !email || !password) {
       return res.status(400).json({ message: 'Proszę uzupełnić wszystkie pola.' });
     }
-  
-    // Sprawdzamy, czy użytkownik już istnieje w bazie
+
     db.get('SELECT id FROM users WHERE email = ?', [email], (err, row) => {
       if (err) {
         return res.status(500).json({ message: 'Błąd sprawdzania użytkownika.' });
@@ -70,11 +63,9 @@ app.post('/register', (req, res) => {
       if (row) {
         return res.status(400).json({ message: 'Użytkownik z tym emailem już istnieje.' });
       }
-  
-      // Haszujemy hasło przed zapisaniem
+
       const hashedPassword = bcrypt.hashSync(password, 10);
-  
-      // Dodajemy nowego użytkownika do bazy
+
       db.run('INSERT INTO users (name, email, password) VALUES (?, ?, ?)', [name, email, hashedPassword], function (err) {
         if (err) {
           return res.status(500).json({ message: 'Błąd podczas rejestracji użytkownika.' });
@@ -90,18 +81,14 @@ app.post('/register', (req, res) => {
       });
     });
   });
-  
-  
 
-// Endpoint do logowania użytkownika
 app.post('/login', (req, res) => {
     const { email, password } = req.body;
   
     if (!email || !password) {
       return res.status(400).json({ message: 'Proszę uzupełnić wszystkie pola.' });
     }
-  
-    // Sprawdzamy, czy użytkownik istnieje w bazie
+
     db.get('SELECT * FROM users WHERE email = ?', [email], (err, user) => {
       if (err) {
         return res.status(500).json({ message: err.message });
@@ -111,13 +98,11 @@ app.post('/login', (req, res) => {
         return res.status(400).json({ message: 'Użytkownik nie znaleziony.' });
       }
   
-      // Weryfikujemy poprawność hasła
       const isPasswordCorrect = bcrypt.compareSync(password, user.password);
       if (!isPasswordCorrect) {
         return res.status(400).json({ message: 'Nieprawidłowe hasło.' });
       }
-  
-      // Jeśli hasło jest poprawne, zwracamy dane użytkownika (z wyjątkiem hasła)
+
       res.status(200).json({
         message: 'Zalogowano pomyślnie!',
         user: {
@@ -130,7 +115,7 @@ app.post('/login', (req, res) => {
   });
 
   app.post('/checkout', (req, res) => {
-    const { email, cart, paymentMethod } = req.body; // Dodano paymentMethod
+    const { email, cart, paymentMethod } = req.body;
 
     if (!email || cart.length === 0 || !paymentMethod) {
         return res
@@ -138,15 +123,12 @@ app.post('/login', (req, res) => {
             .json({ message: 'Koszyk jest pusty, brak użytkownika lub brak metody płatności.' });
     }
 
-    // Obliczanie łącznej ceny zamówienia
     const totalPrice = cart.reduce(
         (total, item) => total + item.price * item.quantity,
         0
     );
 
-    // Rozpoczynamy transakcję, aby dodać zamówienie i jego elementy
     db.serialize(() => {
-        // Dodajemy zamówienie do tabeli `orders` (używając user_email zamiast user_id)
         db.run(
             'INSERT INTO orders (user_email, total_price, payment_method) VALUES (?, ?, ?)',
             [email, totalPrice, paymentMethod],
@@ -155,9 +137,8 @@ app.post('/login', (req, res) => {
                     return res.status(500).json({ message: err.message });
                 }
 
-                const orderId = this.lastID; // ID zamówienia, które właśnie zostało dodane
+                const orderId = this.lastID;
 
-                // Teraz dodajemy przedmioty zamówienia do tabeli `order_items`
                 const stmt = db.prepare(
                     'INSERT INTO order_items (order_id, product_id, quantity, price) VALUES (?, ?, ?, ?)'
                 );
@@ -180,17 +161,15 @@ app.post('/login', (req, res) => {
 });
 
 
-// Endpoint zwracający produkty
 app.get('/products', (req, res) => {
   db.all('SELECT * FROM products', [], (err, rows) => {
     if (err) {
       return res.status(500).json({ error: err.message });
     }
-    res.json(rows); // Zwracamy dane produktów w formacie JSON
+    res.json(rows);
   });
 });
 
-// Backend: Endpoint do pobierania szczegółowych danych produktu
 app.get('/products/:id', (req, res) => {
   const { id } = req.params;
   db.get('SELECT * FROM products WHERE id = ?', [id], (err, row) => {
@@ -200,11 +179,10 @@ app.get('/products/:id', (req, res) => {
     if (!row) {
       return res.status(404).json({ message: 'Produkt nie znaleziony' });
     }
-    res.json(row); // Zwracamy cały produkt, w tym detailed_description
+    res.json(row);
   });
 });
 
-// Endpoint do aktualizacji ulubionych produktów
 app.post('/favorites', (req, res) => {
   const { userId, favorites } = req.body;
 
@@ -225,7 +203,6 @@ app.post('/favorites', (req, res) => {
   );
 });
 
-// Endpoint do pobierania ulubionych produktów
 app.get('/favorites', (req, res) => {
   const { userId } = req.query;
 
@@ -247,7 +224,6 @@ app.get('/favorites', (req, res) => {
   });
 });
 
-// Sprawdzenie, czy tabela `users` zawiera kolumnę `favorites`
 db.all("PRAGMA table_info(users);", (err, columns) => {
   if (err) {
     console.error("Błąd przy sprawdzaniu kolumny:", err);
@@ -288,7 +264,6 @@ app.get("/products/:id/accessories", (req, res) => {
   });
 });
 
-// Uruchomienie serwera
 app.listen(PORT, () => {
   console.log(`Server is running on http://localhost:${PORT}`);
 });
