@@ -1,7 +1,7 @@
 # Cartbot
 
 An online electronics store with a built-in shopping assistant chatbot. It was my engineering thesis,
-*"Sklep internetowy z wykorzystaniem chatbota"* (an online store with a chatbot), defended in 2025. I wrote it by
+*"Sklep internetowy z wykorzystaniem chatbota"* (an online store with a chatbot), defended with the highest grade (5). I wrote it by
 hand, before AI assistants were part of everyday coding, and it is kept here much as it was then. The interface is in
 Polish.
 
@@ -67,9 +67,6 @@ rozumiem"* ("Sorry, I don't understand"). Today I would put a real language mode
   follow-up questions about the same items.
 - **A proper backend for it.** The API key stays on the server, answers stream to the chat window, and a few test
   conversations check that it stays on topic.
-
-The rest of the store would need work too: tokens instead of keeping the user in `localStorage`, the API address in
-configuration rather than in the code, and tests.
 
 ## License
 
